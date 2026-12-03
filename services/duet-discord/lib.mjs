@@ -58,8 +58,9 @@ export function discordErrorText(status, body) {
 }
 
 /**
- * Shape one Discord message for the assistant: who, when, what. Attachments and embeds are kept as
- * links and titles so nothing posted is hidden.
+ * Shape one Discord message for the assistant: who, when, what. Everything a reader would see is
+ * kept as text or links: attachments, every part of an embed (author, title, description, fields,
+ * footer, image), forwarded messages, stickers and polls, so nothing posted is hidden.
  * @param {any} m a Discord message object
  */
 export function shapeMessage(m) {
@@ -73,10 +74,40 @@ export function shapeMessage(m) {
   if (m?.edited_timestamp) out.edited = m.edited_timestamp;
   if (Array.isArray(m?.attachments) && m.attachments.length) out.attachments = m.attachments.map((a) => a?.url).filter(Boolean);
   if (Array.isArray(m?.embeds) && m.embeds.length) {
-    out.embeds = m.embeds.map((e) => [e?.title, e?.description].filter(Boolean).join(": ").slice(0, 1000)).filter(Boolean);
+    const embeds = m.embeds.map(embedText).filter(Boolean);
+    if (embeds.length) out.embeds = embeds;
+  }
+  if (Array.isArray(m?.message_snapshots) && m.message_snapshots.length) {
+    out.forwarded = m.message_snapshots.map((snap) => shapeMessage({ ...snap?.message, author: m.author, id: m.id, timestamp: snap?.message?.timestamp }))
+      .map(({ content, attachments, embeds }) => ({ content, ...(attachments ? { attachments } : {}), ...(embeds ? { embeds } : {}) }));
+  }
+  if (Array.isArray(m?.sticker_items) && m.sticker_items.length) out.stickers = m.sticker_items.map((x) => x?.name).filter(Boolean);
+  if (m?.poll?.question?.text) {
+    out.poll = { question: m.poll.question.text, answers: (m.poll.answers || []).map((a) => a?.poll_media?.text).filter(Boolean) };
   }
   if (m?.message_reference?.message_id) out.replyTo = String(m.message_reference.message_id);
   return out;
+}
+
+/**
+ * One embed as plain text: author, title, description, each field as "name: value", footer, and
+ * image/thumbnail/link URLs. Capped at 4000 characters.
+ * @param {any} e a Discord embed
+ */
+function embedText(e) {
+  if (!e || typeof e !== "object") return "";
+  const parts = [
+    e.author?.name,
+    e.title,
+    e.description,
+    ...(Array.isArray(e.fields) ? e.fields.map((f) => [f?.name, f?.value].filter(Boolean).join(": ")) : []),
+    e.footer?.text,
+    e.url,
+    e.image?.url,
+    e.thumbnail?.url,
+    e.video?.url,
+  ].filter((p) => typeof p === "string" && p.trim());
+  return parts.join("\n").slice(0, 4000);
 }
 
 /**
@@ -156,15 +187,23 @@ export function bearerFrom(header) {
  * Decide whether a credential may use the connector.
  *
  * awo_ tokens are checked against the platform (GET /api/quickstart/balance resolves the token to
- * its account) and the username must be on the allowlist. A verdict is cached for 5 minutes by a
- * hash of the token, so a revoked token stops working within 5 minutes.
+ * its account) and the username must be on the allowlist EXACTLY, case included: the platform keeps
+ * usernames unique only case-sensitively, so "andrew" may be a different member from "Andrew".
+ * An allowed verdict is cached 5 minutes (a revoked token stops within 5 minutes); a refusal is
+ * cached 1 minute, so a flood of junk tokens does not become a flood of platform calls.
  *
  * @param {{ platformUrl: string, allowedUsernames: string[], bearerSecret?: string, fetchImpl?: typeof fetch, now?: () => number }} opts
  */
 export function makeAuth({ platformUrl, allowedUsernames, bearerSecret, fetchImpl = fetch, now = Date.now }) {
-  const allowed = new Set(allowedUsernames.map((u) => u.trim().toLowerCase()).filter(Boolean));
-  const cache = new Map(); // sha256(token) -> { ok, who, until }
+  const allowed = new Set(allowedUsernames.map((u) => u.trim()).filter(Boolean));
+  const cache = new Map(); // sha256(token) -> { ok, who, status, reason, until }
   const TTL = 5 * 60_000;
+  const DENY_TTL = 60_000;
+  const remember = (key, v) => {
+    cache.set(key, v);
+    if (cache.size > 1000) cache.delete(cache.keys().next().value);
+    return v.ok ? { ok: true, who: v.who } : { ok: false, status: v.status, reason: v.reason };
+  };
 
   /**
    * @param {string|null} token
@@ -178,7 +217,7 @@ export function makeAuth({ platformUrl, allowedUsernames, bearerSecret, fetchImp
 
     const key = crypto.createHash("sha256").update(token).digest("hex");
     const hit = cache.get(key);
-    if (hit && hit.until > now()) return hit.ok ? { ok: true, who: hit.who } : { ok: false, status: 403, reason: "account not allowed" };
+    if (hit && hit.until > now()) return hit.ok ? { ok: true, who: hit.who } : { ok: false, status: hit.status, reason: hit.reason };
 
     let res;
     try {
@@ -189,14 +228,16 @@ export function makeAuth({ platformUrl, allowedUsernames, bearerSecret, fetchImp
     } catch {
       return { ok: false, status: 503, reason: "could not verify the sign-in with AetherWave" };
     }
-    if (res.status === 401) return { ok: false, status: 401, reason: "sign-in expired or revoked" };
+    if (res.status === 401) return remember(key, { ok: false, status: 401, reason: "sign-in expired or revoked", until: now() + DENY_TTL });
+    // 403 (blocked account) and 404 (deleted account) are final answers, not outages.
+    if (res.status === 403 || res.status === 404) return remember(key, { ok: false, status: 403, reason: "account blocked or gone", until: now() + DENY_TTL });
     if (!res.ok) return { ok: false, status: 503, reason: `AetherWave answered ${res.status} while verifying the sign-in` };
     const body = await res.json().catch(() => null);
     const username = typeof body?.username === "string" ? body.username : "";
-    const ok = !!username && allowed.has(username.toLowerCase());
-    cache.set(key, { ok, who: username, until: now() + TTL });
-    if (cache.size > 500) cache.delete(cache.keys().next().value);
-    return ok ? { ok: true, who: username } : { ok: false, status: 403, reason: "account not allowed" };
+    const ok = !!username && allowed.has(username);
+    return ok
+      ? remember(key, { ok: true, who: username, until: now() + TTL })
+      : remember(key, { ok: false, status: 403, reason: "account not allowed", until: now() + DENY_TTL });
   };
 }
 
@@ -230,7 +271,9 @@ const fail = (msg) => ({ isError: true, content: [{ type: "text", text: `Error: 
 export const readArgs = z
   .object({ limit: z.number().int().min(1).max(100).optional().describe("How many messages, 1 to 100. Default 50.") })
   .strict();
-export const sendArgs = z.object({ content: z.string().min(1).describe("The message text, 1 to 2000 characters.") }).strict();
+export const sendArgs = z
+  .object({ content: z.string().refine((v) => v.trim().length > 0, "content is blank").describe("The message text, 1 to 2000 characters.") })
+  .strict();
 
 /**
  * Register the tools on an MCP server. The strict schemas are passed whole, so the SDK itself
@@ -271,8 +314,9 @@ export function registerTools(server, { discord, allowSend }) {
       inputSchema: sendArgs,
     },
     async (args) => {
-      if (args.content.length > MAX_POST) {
-        return fail(`The message is ${args.content.length} characters; Discord's limit is ${MAX_POST}. Nothing was posted. Split it into numbered parts (1/2, 2/2).`);
+      const chars = [...args.content].length; // code points, as Discord counts them
+      if (chars > MAX_POST) {
+        return fail(`The message is ${chars} characters; Discord's limit is ${MAX_POST}. Nothing was posted. Split it into numbered parts (1/2, 2/2).`);
       }
       try {
         const posted = await discord.send(args.content);

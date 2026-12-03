@@ -11,7 +11,8 @@
  *   DUET_ALLOW_SEND          "true" registers send_message. Anything else: read-only. Ships unset.
  *   DUET_PUBLIC_URL          this host's public base URL, e.g. https://duet-discord-production.up.railway.app
  *   AETHERWAVE_URL           the platform (OAuth server and sign-in check). Default https://aetherwavestudio.com
- *   DUET_RATE_PER_MIN        requests per minute per caller. Default 30.
+ *   DUET_RATE_PER_MIN        requests per minute per signed-in caller. Default 30. (Every address
+ *                            is also held to 60 a minute before the sign-in is checked.)
  */
 import { buildApp } from "./app.mjs";
 import { makeDiscord, makeAuth, makeLimiter, CHANNEL_NAME } from "./lib.mjs";
@@ -41,6 +42,7 @@ async function main() {
     discord: makeDiscord({ token }),
     auth: makeAuth({ platformUrl, allowedUsernames, bearerSecret }),
     limiter: makeLimiter({ perMinute: Number(env.DUET_RATE_PER_MIN) || 30 }),
+    ipLimiter: makeLimiter({ perMinute: 60 }),
     allowSend,
     publicUrl,
     platformUrl,

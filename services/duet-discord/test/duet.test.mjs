@@ -28,6 +28,9 @@ function fakeFetch({ discordStatus = 200, discordBody } = {}) {
       const auth = init.headers?.Authorization || "";
       if (auth === `Bearer ${ANDREW}`) return new Response(JSON.stringify({ success: true, username: "Andrew" }), { status: 200 });
       if (auth === `Bearer ${STRANGER}`) return new Response(JSON.stringify({ success: true, username: "someone" }), { status: 200 });
+      if (auth === "Bearer awo_lowercase") return new Response(JSON.stringify({ success: true, username: "andrew" }), { status: 200 });
+      if (auth === "Bearer awo_blocked") return new Response(JSON.stringify({ success: false, error: "blocked" }), { status: 403 });
+      if (auth === "Bearer awo_gone") return new Response(JSON.stringify({ success: false }), { status: 404 });
       return new Response(JSON.stringify({ success: false }), { status: 401 });
     }
     calls.discord.push({ url: u, method: init.method, headers: init.headers, body: init.body });
@@ -42,12 +45,13 @@ function fakeFetch({ discordStatus = 200, discordBody } = {}) {
 }
 
 /** Start the app; returns its URL, the recorded calls and a stop function. */
-async function start({ allowSend = false, perMinute = 100, bearerSecret, discordStatus, discordBody } = {}) {
+async function start({ allowSend = false, perMinute = 100, ipPerMinute, bearerSecret, discordStatus, discordBody } = {}) {
   const f = fakeFetch({ discordStatus, discordBody });
   const app = buildApp({
     discord: makeDiscord({ token: BOT, fetchImpl: f.impl }),
-    auth: makeAuth({ platformUrl: PLATFORM, allowedUsernames: ["andrew"], bearerSecret, fetchImpl: f.impl }),
+    auth: makeAuth({ platformUrl: PLATFORM, allowedUsernames: ["Andrew"], bearerSecret, fetchImpl: f.impl }),
     limiter: makeLimiter({ perMinute }),
+    ipLimiter: ipPerMinute ? makeLimiter({ perMinute: ipPerMinute }) : undefined,
     allowSend,
     publicUrl: "https://duet.test",
     platformUrl: PLATFORM,
@@ -136,7 +140,7 @@ test("CHANNEL LOCK: any channel, guild or url argument is refused and Discord is
       ["read_messages", { channel_id: "123" }],
       ["read_messages", { guild: "1", server: "x" }],
       ["read_messages", { url: "https://discord.com/api/v10/channels/123/messages" }],
-      ["read_messages", { limit: 5, __proto__: { channel: "123" }, constructor: "x" }],
+      ["read_messages", { limit: 5, constructor: "x" }],
       ["send_message", { content: "hi", channel: "123" }],
       ["send_message", { content: "hi", channelId: "general" }],
     ];
@@ -151,7 +155,12 @@ test("CHANNEL LOCK: any channel, guild or url argument is refused and Discord is
       assert.ok(refused, `${name} ${JSON.stringify(args)} must be refused`);
     }
     assert.equal(s.calls.discord.length, 0, "no refused call reached Discord");
-    // and the one legitimate shape still goes only to the fixed channel
+    // A real own "__proto__" key slips past zod's unknown-key check (zod skips that key), but the
+    // channel is a constant, so even this reaches only #claude-code-chat.
+    await c.callTool({ name: "read_messages", arguments: JSON.parse('{"limit":5,"__proto__":{"channel":"123","channelId":"123"}}') });
+    assert.equal(s.calls.discord.length, 1);
+    assert.equal(s.calls.discord[0].url, `https://discord.com/api/v10/channels/${CHANNEL_ID}/messages?limit=5`);
+    // and the legitimate shapes go only to the fixed channel
     await c.callTool({ name: "read_messages", arguments: {} });
     await c.callTool({ name: "send_message", arguments: { content: "hello" } });
     for (const call of s.calls.discord) assert.ok(call.url.startsWith(`https://discord.com/api/v10/channels/${CHANNEL_ID}/messages`), call.url);
@@ -249,6 +258,58 @@ test("a sign-in verdict is cached for 5 minutes, then checked again", async () =
   t += 5 * 60_000 + 1;
   assert.equal((await check(ANDREW)).ok, true);
   assert.equal(f.calls.platform.length, 2);
+  // the allowlist is exact, case included: the platform lets "andrew" and "Andrew" be two members
+  assert.equal((await check("awo_lowercase")).ok, false);
+  // a blocked (403) or deleted (404) account is a final refusal, not an outage, and is remembered
+  const before = f.calls.platform.length;
+  assert.deepEqual([(await check("awo_blocked")).status, (await check("awo_gone")).status], [403, 403]);
+  assert.equal((await check("awo_blocked")).status, 403);
+  assert.equal((await check("awo_junk")).status, 401);
+  assert.equal((await check("awo_junk")).status, 401);
+  assert.equal(f.calls.platform.length, before + 3, "refusals are cached: repeats do not call the platform");
   const empty = makeAuth({ platformUrl: PLATFORM, allowedUsernames: [], fetchImpl: f.impl });
   assert.equal((await empty(ANDREW)).ok, false, "an empty allowlist lets nobody in");
+});
+
+test("a stranger looping junk tokens is stopped per address before any platform call", async () => {
+  const s = await start({ ipPerMinute: 3 });
+  try {
+    const codes = [];
+    for (let i = 0; i < 6; i++) codes.push((await rpc(s.url, { token: `awo_junk_${i}` })).status);
+    assert.deepEqual(codes, [401, 401, 401, 429, 429, 429]);
+    assert.equal(s.calls.platform.length, 3, "the limited requests never reached the platform");
+  } finally { await s.stop(); }
+});
+
+test("nothing posted is hidden: embed fields, forwards, stickers and polls come through", async () => {
+  const s = await start({
+    discordBody: [
+      { id: "3", author: { username: "Hook", bot: true }, timestamp: "t", content: "", embeds: [{ fields: [{ name: "Deploy", value: "ok" }], footer: { text: "railway" } }] },
+      { id: "2", author: { username: "a" }, timestamp: "t", content: "", message_snapshots: [{ message: { content: "forwarded words", attachments: [{ url: "https://cdn.test/f.png" }] } }] },
+      { id: "1", author: { username: "b" }, timestamp: "t", content: "", sticker_items: [{ name: "wave" }], poll: { question: { text: "Ship?" }, answers: [{ poll_media: { text: "yes" } }] } },
+    ],
+  });
+  try {
+    const c = await connect(s.url, ANDREW);
+    const out = JSON.parse((await c.callTool({ name: "read_messages", arguments: {} })).content[0].text).messages;
+    assert.deepEqual(out[0].embeds, ["Deploy: ok\nrailway"]);
+    assert.deepEqual(out[1].forwarded, [{ content: "forwarded words", attachments: ["https://cdn.test/f.png"] }]);
+    assert.deepEqual(out[2].stickers, ["wave"]);
+    assert.deepEqual(out[2].poll, { question: "Ship?", answers: ["yes"] });
+    await c.close();
+  } finally { await s.stop(); }
+});
+
+test("send_message counts characters as Discord does and refuses a blank message", async () => {
+  const s = await start({ allowSend: true });
+  try {
+    const c = await connect(s.url, ANDREW);
+    const emoji = "🎵".repeat(1500); // 1500 characters, 3000 UTF-16 units
+    assert.ok(!(await c.callTool({ name: "send_message", arguments: { content: emoji } })).isError);
+    let refused = false;
+    try { refused = !!(await c.callTool({ name: "send_message", arguments: { content: "   " } })).isError; } catch { refused = true; }
+    assert.ok(refused, "blank content refused");
+    assert.equal(s.calls.discord.length, 1, "only the emoji message was posted");
+    await c.close();
+  } finally { await s.stop(); }
 });

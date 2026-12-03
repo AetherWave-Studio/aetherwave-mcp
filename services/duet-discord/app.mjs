@@ -8,11 +8,14 @@ import { bearerFrom, registerTools, CHANNEL_NAME } from "./lib.mjs";
 
 /**
  * Build the Express app. Exported so the tests run it on a random port with fakes.
- * @param {{ discord: any, auth: (t: string|null) => Promise<any>, limiter: (who: string) => any, allowSend: boolean, publicUrl: string, platformUrl: string }} deps
+ * @param {{ discord: any, auth: (t: string|null) => Promise<any>, limiter: (who: string) => any, ipLimiter?: (ip: string) => any, allowSend: boolean, publicUrl: string, platformUrl: string }} deps
  */
-export function buildApp({ discord, auth, limiter, allowSend, publicUrl, platformUrl }) {
+export function buildApp({ discord, auth, limiter, ipLimiter, allowSend, publicUrl, platformUrl }) {
   const app = express();
   app.disable("x-powered-by");
+  // Railway puts exactly one proxy in front; trust that hop only, so req.ip is the caller's address
+  // and a forged X-Forwarded-For further left cannot pick its own rate-limit bucket.
+  app.set("trust proxy", 1);
   app.use(express.json({ limit: "64kb" }));
 
   const resource = `${publicUrl}/mcp`;
@@ -28,6 +31,15 @@ export function buildApp({ discord, auth, limiter, allowSend, publicUrl, platfor
   const rpcError = (res, status, code, message) => res.status(status).json({ jsonrpc: "2.0", error: { code, message }, id: null });
 
   app.post("/mcp", async (req, res) => {
+    // Per-address limit BEFORE the sign-in check, so a stranger looping junk tokens is stopped here
+    // and never turns into a stream of calls to the platform.
+    if (ipLimiter) {
+      const pre = ipLimiter(String(req.ip || "unknown"));
+      if (!pre.ok) {
+        res.setHeader("Retry-After", String(pre.retryAfter));
+        return rpcError(res, 429, -32029, `Too many requests. Try again in ${pre.retryAfter} s.`);
+      }
+    }
     // Credentials come from the Authorization header ONLY; a query string is never read.
     const verdict = await auth(bearerFrom(req.header("authorization")));
     if (!verdict.ok) {
