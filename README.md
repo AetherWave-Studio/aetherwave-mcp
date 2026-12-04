@@ -10,7 +10,7 @@ One install. One token. Thirty-five default tools covering:
 
 - **Music** - Suno V3.5 / V4 / V4.5 / V5 / V5.5 / V6
 - **Image gen** - Grok Imagine, GPT Image 2, Seedream V4, Wan 2.7, Nano Banana 2, Flux 2, Qwen Image, Z-Image Turbo
-- **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, Qwen Edit, GPT Image 1.5
+- **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5
 - **Image utility** - 2x / 4x upscale, Recraft background removal (with fal BiRefNet v2 fallback), Reframe (outpaints to a new aspect ratio)
 - **Video** - Grok Imagine (KIE+fal fallback), Wan 2.7, Hailuo 02, Seedance Pro/Lite, Kling 2.6 (audio), VEO 3.1, Happy Horse
 - **Video utility** - Atlas upscaler (1080p/2K), rembg u2netp background removal, Luma Ray 2 Flash reframe
@@ -438,7 +438,7 @@ I2I editing guided by a text prompt.
 | `aspectRatio` | string | no | source ratio | e.g. `1:1`, `16:9` |
 | `resolution` | string | no | model default | Some models: `1K`, `2K`, `4K` |
 | `quality` | enum | no | model default | `low`, `medium`, `high` (GPT Image) |
-| `maxImages` | int (1-6) | no | - | Variations to return, billed per image. Only `seedream-v4-edit` (1-6) and `qwen-image-edit-plus` (1-3) take a count |
+| `maxImages` | int (1-6) | no | - | Variations to return, billed per image. Only `seedream-v4-edit` (1-6) takes a count |
 | `renderingSpeed` | enum | no | model default | `turbo`, `balanced`, `quality` |
 | `negative_prompt` | string | no | - | Supported by some models |
 
