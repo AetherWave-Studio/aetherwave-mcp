@@ -816,7 +816,7 @@ Not exposed via MCP. Soul Forge remains a consumer feature on the web at https:/
 
 This package follows semver. Tools that change behavior in a breaking way will bump the major version. New tools and additive parameters bump the minor version. Bug fixes bump the patch version.
 
-**0.5.5**: `aetherwave_reframe_image` matches the platform's new Reframe (since 2026-11-11): one flat price of 12 credits, eleven exact shapes (adds 3:2, 2:3, 5:4, 4:5, 9:21), and the ratio is sent as given. `speed` is accepted and ignored; the old 5 / 10 / 14 tiers are gone.
+**0.5.5**: `aetherwave_reframe_image` matches the platform's new Reframe (since 2026-11-11): one flat price of 12 credits, eleven exact shapes (adds 3:2, 2:3, 5:4, 4:5, 9:21), and the ratio is sent as given. `speed` is accepted and ignored; the old 5 / 10 / 14 tiers are gone. `aetherwave_reframe_video` says it is currently unavailable (its engine, Luma Ray 2 Flash, was withdrawn by the provider; the platform refuses every call and charges nothing) and points to reframe_image plus generate_video instead. `aetherwave_edit_image` no longer offers the retired `qwen-image-edit`, and no Qwen model takes a count. `server.json` lists the remote OAuth host. 35 default tools, unchanged.
 
 **0.5.4**: a "not enough credits" error now carries the platform's next step (how short you are) and a one-tap link to the right credit pack, the cheapest one that covers the shortfall.
 
