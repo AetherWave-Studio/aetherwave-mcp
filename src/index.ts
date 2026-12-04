@@ -422,7 +422,7 @@ Comic script/draw/assemble progress is per project, not per task: use aetherwave
       annotations: { readOnlyHint: true, openWorldHint: true },
       title: "List available video models",
       description:
-        "Returns every video-generation model AetherWave supports (Grok Imagine, Wan 2.7, Hailuo 02, Seedance Pro/Lite, Kling 2.6 with audio, VEO 3.1, Happy Horse, etc.) with per-second credit cost, supported durations, resolutions, aspect ratios, and whether the model needs an input image (I2V). Call this before generate_video when you don't know the right model ID.",
+        "Returns every video-generation model AetherWave supports (Grok Imagine 1.5, Seedance 2.0 / 2.5, Hailuo 2.3, Kling 2.6 to 4.0, VEO 3.1, Wan 2.7, Happy Horse, etc.) with per-second credit cost, supported durations, resolutions, aspect ratios, and whether the model needs an input image (I2V). Call this before generate_video when you don't know the right model ID.",
       inputSchema: {},
     },
     async () => {
@@ -1015,13 +1015,13 @@ If the user simply says "edit this image" with no other signal, default to \`gro
     "aetherwave_generate_video",
     {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
-      title: "Generate video (Grok Imagine, Wan 2.7, Hailuo 02, Seedance, Kling 2.6, VEO 3.1, Happy Horse)",
+      title: "Generate video (Grok Imagine 1.5, Seedance 2.x, Hailuo 2.3, Kling, VEO 3.1, Wan 2.7, Happy Horse)",
       description:
-        `Generates a short-form video from a text prompt (T2V) or a text prompt + starting image (I2V). Submits, polls, and returns the final video URL. Default model is 'grok-imagine-t2v' (fast, 4 cr/s at 480p and 7 at 720p, with built-in KIE -> fal.ai fallback). Use list_video_models for the full lineup with credit cost per second. I2V models (e.g. 'grok-imagine-i2v', 'seedance-pro-i2v') require a public \`imageUrl\`. Video generation takes 1-8 minutes, so this tool almost always returns state "running" with a taskId: poll aetherwave_get_job with kind "video".
+        `Generates a short-form video from a text prompt (T2V) or a text prompt + starting image (I2V). Submits, polls, and returns the final video URL. Default model is 'grok-imagine-1-5-preview' (Grok Imagine 1.5: fast, 4 cr/s at 480p and 7 at 720p, takes text or text + an image, 6-15 s). The retired ids 'grok-imagine-t2v' and 'grok-imagine-i2v' still work and run on 1.5. Use list_video_models for the full lineup with credit cost per second. I2V models (e.g. 'seedance-2-i2v', 'seedance-pro-i2v') require a public \`imageUrl\`. Video generation takes 1-8 minutes, so this tool almost always returns state "running" with a taskId: poll aetherwave_get_job with kind "video".
 
 ## Model selection guide for videos (when the user does not specify a model)
 
-Default: \`grok-imagine-t2v\` (4 cr/s at 480p, 7 at 720p, fast, has KIE -> fal.ai fallback for redundancy. Best general-purpose).
+Default: \`grok-imagine-1-5-preview\` (Grok Imagine 1.5, 4 cr/s at 480p, 7 at 720p, fast. Best general-purpose).
 
 Pick a different model when the prompt has these signals:
 
@@ -1032,13 +1032,13 @@ Pick a different model when the prompt has these signals:
 - Talking head / lip sync                                   -> \`kling-avatar-pro\` (23 cr/s) or \`infinitalk\` (5-17 cr/s)
 - Anime / stylized / fantasy                                -> \`wan-2-7-t2v\`
 - NSFW / adult                                              -> \`wan-22-nsfw-i2v\` (I2V only; auto-tags adult)
-- Animate this exact image                                  -> any I2V variant (\`grok-imagine-i2v\`, \`seedance-pro-i2v\`, \`hailuo-2.3-pro\`)
+- Animate this exact image                                  -> \`grok-imagine-1-5-preview\` with \`imageUrl\`, or an I2V variant (\`seedance-pro-i2v\`, \`hailuo-2.3-pro\`)
 - First + last frame interpolation                          -> \`seedance-pro-i2v\` with both \`imageUrl\` + \`endImageUrl\`
-- Cheapest test                                             -> \`hailuo-2.0-standard\` @ 512p (3 cr/s, ~18 cr for 6s) or \`grok-imagine-t2v\` @ 480p (4 cr/s, ~24 cr for 6s)
-- Clip 12-15s                                               -> \`grok-imagine-t2v\` (accepts up to 15s)
+- Cheapest test                                             -> \`hailuo-2.0-standard\` @ 512p (3 cr/s, ~18 cr for 6s) or \`grok-imagine-1-5-preview\` @ 480p (4 cr/s, ~24 cr for 6s)
+- Clip 12-15s                                               -> \`grok-imagine-1-5-preview\` (accepts up to 15s)
 - True 4K                                                   -> \`kling-3.0-4k-t2v\` (94 cr/s, expensive but native 4K)
 
-**Audio in generated video:** \`grok-imagine-t2v\`, \`seedance-pro-t2v\`, and the VEO 3.x family include audio at base cost (no surcharge). Kling 2.6 and Kling 3.0 are the outliers - they price audio as a +50-100% surcharge (Kling 2.6 doubles the cost, Kling 3.0 Pro adds ~46%). Default to Grok / Seedance / VEO when sound matters and you don't want to think about audio pricing.
+**Audio in generated video:** \`grok-imagine-1-5-preview\`, \`seedance-pro-t2v\`, and the VEO 3.x family include audio at base cost (no surcharge). Kling 2.6 and Kling 3.0 are the outliers - they price audio as a +50-100% surcharge (Kling 2.6 doubles the cost, Kling 3.0 Pro adds ~46%). Default to Grok / Seedance / VEO when sound matters and you don't want to think about audio pricing.
 
 **Cost framing:** resolution and duration drive cost more than model choice. A 6-second 480p Grok generation costs ~24 cr; the same prompt at 1080p Seedance 2 is ~858 cr (35x more). Pick the lowest acceptable resolution + duration first.
 
@@ -1071,7 +1071,7 @@ Ask the user only when:
           .string()
           .optional()
           .describe(
-            "Model ID. Defaults to 'grok-imagine-t2v'. Use list_video_models for the full list.",
+            "Model ID. Defaults to 'grok-imagine-1-5-preview' (Grok Imagine 1.5). Use list_video_models for the full list.",
           ),
         duration: z.coerce
           .number()
@@ -1159,7 +1159,7 @@ Ask the user only when:
           submitPath: "/api/generate-video",
           submitBody: {
             prompt,
-            model: args.model || "grok-imagine-t2v",
+            model: args.model || "grok-imagine-1-5-preview",
             duration: args.duration,
             resolution: args.resolution,
             aspectRatio: args.aspectRatio,
@@ -1313,7 +1313,7 @@ Ask the user only when:
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       title: "Master an audio track (AI mastering)",
       description:
-        "Submits an audio file for AI mastering and returns the mastered URL (the route polls the Python service internally; a typical track takes 30-90 s, a long one up to 5 min). Useful as a final polish step after music generation. Cost: 20 credits per track. Producer, Mogul, and Ultimate plans get mastering free. Output is WAV (~50MB per 3-minute track, lossless for redistribution). Pick a `preset` to steer the mastering style; call `aetherwave_list_master_presets` for the full live list (12 presets including streaming, loud, gentle, hip_hop, edm, pop, rock, lofi, rnb, acoustic, cinematic, podcast). Each preset has a target LUFS value so you can match the distribution target.\n\nReturns within ~45 s. This pipeline has NO job id (the request itself is the job), so if the result has state \"running\" the master is still finishing server-side and will be saved to the gallery: find it with aetherwave_list_my_creations type \"audio\" (newest first) rather than resubmitting, which would master and charge it again. Pass wait:true ONLY if your MCP client permits tool calls longer than 60 s.",
+        "Submits an audio file for AI mastering and returns the mastered URL (the route polls the Python service internally; a typical track takes 30-90 s, a long one up to 5 min). Useful as a final polish step after music generation. Cost: 20 credits per track. Artist, Producer, Mogul, and Ultimate plans get mastering free. Output is WAV (~50MB per 3-minute track, lossless for redistribution). Pick a `preset` to steer the mastering style; call `aetherwave_list_master_presets` for the full live list (12 presets including streaming, loud, gentle, hip_hop, edm, pop, rock, lofi, rnb, acoustic, cinematic, podcast). Each preset has a target LUFS value so you can match the distribution target.\n\nReturns within ~45 s. This pipeline has NO job id (the request itself is the job), so if the result has state \"running\" the master is still finishing server-side and will be saved to the gallery: find it with aetherwave_list_my_creations type \"audio\" (newest first) rather than resubmitting, which would master and charge it again. Pass wait:true ONLY if your MCP client permits tool calls longer than 60 s.",
       inputSchema: {
         wait: waitArgs.wait,
         audioUrl: z
