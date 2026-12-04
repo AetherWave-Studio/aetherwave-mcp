@@ -12,7 +12,7 @@ One install. One token. Thirty-five default tools covering:
 - **Image gen** - Grok Imagine, GPT Image 2, Seedream V4, Wan 2.7, Nano Banana 2, Flux 2, Qwen Image, Z-Image Turbo
 - **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5
 - **Image utility** - 2x / 4x upscale, Recraft background removal (with fal BiRefNet v2 fallback), Reframe (outpaints to a new aspect ratio)
-- **Video** - Grok Imagine (KIE+fal fallback), Wan 2.7, Hailuo 02, Seedance Pro/Lite, Kling 2.6 (audio), VEO 3.1, Happy Horse
+- **Video** - Grok Imagine 1.5, Seedance 2.0 / 2.5, Hailuo 2.3, Kling 2.6 to 4.0, VEO 3.1, Wan 2.7, Happy Horse
 - **Video utility** - Atlas upscaler (1080p/2K), rembg u2netp background removal, Luma Ray 2 Flash reframe
 - **Audio mastering** - 12 genre/style presets via the AetherWave Python service
 - **Voiceover** - text to speech in 9 voices on Fish Audio, 5 credits per 1,000 characters
@@ -117,7 +117,7 @@ AETHERWAVE_API_KEY=aw_live_... npx -y @aetherwave-studio/mcp
 | `aetherwave_upscale_video` | Atlas (1080p, 2K) or BytePlus (1080p to 8K) video upscale |
 | `aetherwave_remove_background_video` | Frame-by-frame bg removal via rembg u2netp. Transparent WebM or solid color output. 2 cr/sec |
 | `aetherwave_reframe_video` | Luma Ray 2 Flash reframe to new aspect ratio (currently unavailable: the provider withdrew the engine; calls are refused, 0 credits) |
-| `aetherwave_master_audio` | AI mastering across 12 genre/style presets. 20 cr/track, free on Producer / Mogul / Ultimate plans |
+| `aetherwave_master_audio` | AI mastering across 12 genre/style presets. 20 cr/track, free on Artist / Producer / Mogul / Ultimate plans |
 | `aetherwave_list_my_creations` | Paginated gallery read for chained workflows |
 | `aetherwave_upload_to_gallery` | Put your own image, audio or video into your gallery from a local file (npx only), a URL or a data URL. Free, counts against storage, up to 95 MB |
 | `aetherwave_get_user_manual` | Link to a user manual PDF (`mcp`, `graphic-novel`, `ugc-studio`, `project-studio`); on the npx server also saves it to Downloads |
@@ -393,7 +393,7 @@ T2V or I2V. Submits, polls for up to ~45 s, and returns the URL if the render fi
 |-------|------|----------|---------|-------|
 | `prompt` | string | yes | - | Text description of the scene |
 | `character` | string | no | - | Name or handle of one of your UGC characters. Attaches their reference pack as `referenceImages` and their identity text. Not with `imageUrl` |
-| `model` | string | no | `grok-imagine-t2v` | Model ID. Use `list_video_models` |
+| `model` | string | no | `grok-imagine-1-5-preview` | Model ID (Grok Imagine 1.5; the retired `grok-imagine-t2v` / `-i2v` ids still run on it). Use `list_video_models` |
 | `duration` | int (2-30) | no | model default | Seconds. Grok accepts 6-15 |
 | `resolution` | enum | no | model default | `480p`, `720p`, `1080p`, `2K` |
 | `aspectRatio` | string | no | model default | e.g. `16:9`, `9:16`, `1:1` |
@@ -792,7 +792,7 @@ The key has been revoked or regenerated. Visit https://aetherwavestudio.com/prof
 Your balance is too low for the requested operation. Call `aetherwave_balance` to confirm, then top up at https://aetherwavestudio.com/buy-credits.
 
 **"AetherWave generation timed out after Xs"**
-The provider is queueing. The job may still complete server-side - check the AetherWave gallery at https://aetherwavestudio.com/gallery.html. If timeouts persist for a particular model, try a different one (e.g. switch from `grok-imagine-t2v` to `wan-2-7-t2v`, or `gpt-image-1.5-i2i` to `grok-imagine-i2i`).
+The provider is queueing. The job may still complete server-side - check the AetherWave gallery at https://aetherwavestudio.com/gallery.html. If timeouts persist for a particular model, try a different one (e.g. switch from `grok-imagine-1-5-preview` to `wan-2-7-t2v`, or `gpt-image-1.5-i2i` to `grok-imagine-i2i`).
 
 **Reframe fails before it starts**
 The source must be a public https link the platform can download. Upload a local file with `aetherwave_upload_to_gallery` first and pass the URL it returns. An `aspectRatio` outside the list in the tool is refused before any credit is charged.
@@ -816,7 +816,7 @@ Not exposed via MCP. Soul Forge remains a consumer feature on the web at https:/
 
 This package follows semver. Tools that change behavior in a breaking way will bump the major version. New tools and additive parameters bump the minor version. Bug fixes bump the patch version.
 
-**0.5.5**: `aetherwave_reframe_image` matches the platform's new Reframe (since 2026-11-11): one flat price of 12 credits, eleven exact shapes (adds 3:2, 2:3, 5:4, 4:5, 9:21), and the ratio is sent as given. `speed` is accepted and ignored; the old 5 / 10 / 14 tiers are gone. `aetherwave_reframe_video` says it is currently unavailable (its engine, Luma Ray 2 Flash, was withdrawn by the provider; the platform refuses every call and charges nothing) and points to reframe_image plus generate_video instead. `aetherwave_edit_image` no longer offers the retired `qwen-image-edit`, and no Qwen model takes a count. `server.json` lists the remote OAuth host. 35 default tools, unchanged.
+**0.5.5**: `aetherwave_reframe_image` matches the platform's new Reframe (since 2026-11-11): one flat price of 12 credits, eleven exact shapes (adds 3:2, 2:3, 5:4, 4:5, 9:21), and the ratio is sent as given. `speed` is accepted and ignored; the old 5 / 10 / 14 tiers are gone. `aetherwave_reframe_video` says it is currently unavailable (its engine, Luma Ray 2 Flash, was withdrawn by the provider; the platform refuses every call and charges nothing) and points to reframe_image plus generate_video instead. `aetherwave_edit_image` no longer offers the retired `qwen-image-edit`, and no Qwen model takes a count. `server.json` lists the remote OAuth host. `aetherwave_generate_video` defaults to Grok Imagine 1.5 (`grok-imagine-1-5-preview`; the retired 1.0 ids still run on it), `aetherwave_list_video_models` names the current lineup, and `aetherwave_master_audio` says Artist plans master free. 35 default tools, unchanged.
 
 **0.5.4**: a "not enough credits" error now carries the platform's next step (how short you are) and a one-tap link to the right credit pack, the cheapest one that covers the shortfall.
 

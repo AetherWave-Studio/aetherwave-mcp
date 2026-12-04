@@ -16,6 +16,7 @@ Prepared by mcp-desk 2026-12-04. Everything up to the publish command is done; *
 - `aetherwave_reframe_video` says it is currently unavailable and points to reframe_image plus generate_video. The platform has refused every call since 2026-11-11 (#1310) and charges nothing. (#26)
 - `aetherwave_edit_image` no longer offers the retired `qwen-image-edit`, and no Qwen model takes a count. (#27)
 - `server.json` lists the remote OAuth host. (#25)
+- Tool text matches the platform again: `aetherwave_generate_video` defaults to `grok-imagine-1-5-preview` (Grok Imagine 1.0 was retired 2026-11-29; the old `grok-imagine-t2v` / `-i2v` ids still run on 1.5, same 4 / 7 cr/s) and no longer promises a fal.ai fallback 1.5 does not have; `aetherwave_list_video_models` names the current lineup (Hailuo 2.3, Seedance 2.0 / 2.5, Kling to 4.0) instead of Hailuo 02 and Seedance Lite; `aetherwave_master_audio` says Artist plans master free too. (#29)
 - Audit tooling (not shipped behavior): `--only` means only (#21); replay in call order and per-run figures (#26).
 - Last audit on prod 2026-12-03: 44 calls over 38 tools, 41 pass, 1 fail (reframe_video, by design), 2 not run by design. `docs/TOOL-AUDIT-2026-12-03-0.5.5.md`.
 
