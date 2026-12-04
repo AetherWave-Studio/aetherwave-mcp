@@ -959,15 +959,14 @@ If the user simply says "edit this image" with no other signal, default to \`gro
     "aetherwave_reframe_video",
     {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
-      title: "Reframe video to a new aspect ratio (currently unavailable)",
+      title: "Reframe video to a new aspect ratio (Luma Ray 3.2)",
       description:
-        "CURRENTLY UNAVAILABLE: the engine behind this tool (Luma Ray 2 Flash) was withdrawn by its provider, so the platform refuses every call up front and charges nothing. Do not offer it to the user; to change a video's shape today, reframe a still frame with aetherwave_reframe_image and animate it with aetherwave_generate_video, or say video reframe is paused. When it returns, this note goes. " +
-        "Reframes a video to a new aspect ratio by intelligently outpainting/cropping the edges. Pass a public `videoUrl` and target `reframeAspectRatio`. 17 credits per second. Optional `reframePrompt` lets you steer the new edge content (e.g. 'extend the sky with sunset clouds'). Returns the reframed video URL (R2-hosted)." + RETURNS_NOTE,
+        "Reframes a video to a new aspect ratio with Luma Ray 3.2: it paints in the newly exposed edges, so a 16:9 shot becomes a 9:16 Reels clip with the subject kept. Pass a public `videoUrl` (a clip of 10 seconds or less) and a target `reframeAspectRatio`. Output is 540p and as long as the source. Cost: 17 credits per started second of source (5 s = 85, 5.2 s = 102, 10 s = 170), charged only when the video is delivered. A longer clip or another ratio is refused up front with 0 credits. Optional `reframePrompt` steers the new edge content (e.g. 'extend the sky with sunset clouds'); without one the scene is extended to match. Returns the reframed video URL (R2-hosted)." + RETURNS_NOTE,
       inputSchema: {
         videoUrl: z
           .string()
           .url()
-          .describe("Public URL of the source video (MP4)."),
+          .describe("Public URL of the source video (MP4), 10 seconds or less."),
         reframeAspectRatio: z
           .enum(["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"])
           .describe("Target aspect ratio."),

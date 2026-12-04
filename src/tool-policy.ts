@@ -65,7 +65,7 @@ export const TOOL_POLICY: Readonly<Record<string, ToolPolicy>> = Object.freeze({
   aetherwave_generate_video: { charge: "credits", effect: "create", embed: true, quote: "platform video pricing (POST /api/generate-video), model x duration x resolution" },
   aetherwave_upscale_video: { charge: "credits", effect: "create", embed: true, quote: "video edit pricing (POST /api/video/edit, tool upscale), per second of source" },
   aetherwave_remove_background_video: { charge: "credits", effect: "create", embed: true, quote: "video edit pricing (POST /api/video/edit, tool removeBackground), per second of source" },
-  aetherwave_reframe_video: { charge: "credits", effect: "create", embed: true, quote: "video edit pricing (POST /api/video/edit, tool reframe), per second of source" },
+  aetherwave_reframe_video: { charge: "credits", effect: "create", embed: true, quote: "video edit pricing (POST /api/video/edit, tool reframe), 17 cr per started second of source, clips up to 10 s" },
 
   // audio
   aetherwave_generate_music: { charge: "credits", effect: "create", embed: true, quote: "calculateMusicCredits (POST /api/generate-music)" },
