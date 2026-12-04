@@ -116,7 +116,7 @@ AETHERWAVE_API_KEY=aw_live_... npx -y @aetherwave-studio/mcp
 | `aetherwave_remove_background` | Recraft primary + fal BiRefNet v2 fallback (auto failover). Output auto-saved to gallery |
 | `aetherwave_upscale_video` | Atlas (1080p, 2K) or BytePlus (1080p to 8K) video upscale |
 | `aetherwave_remove_background_video` | Frame-by-frame bg removal via rembg u2netp. Transparent WebM or solid color output. 2 cr/sec |
-| `aetherwave_reframe_video` | Luma Ray 2 Flash reframe to new aspect ratio |
+| `aetherwave_reframe_video` | Luma Ray 2 Flash reframe to new aspect ratio (currently unavailable: the provider withdrew the engine; calls are refused, 0 credits) |
 | `aetherwave_master_audio` | AI mastering across 12 genre/style presets. 20 cr/track, free on Producer / Mogul / Ultimate plans |
 | `aetherwave_list_my_creations` | Paginated gallery read for chained workflows |
 | `aetherwave_upload_to_gallery` | Put your own image, audio or video into your gallery from a local file (npx only), a URL or a data URL. Free, counts against storage, up to 95 MB |
@@ -511,7 +511,7 @@ Frame-by-frame background removal via rembg u2netp on AetherWave's Python servic
 
 ### `aetherwave_reframe_video`
 
-Luma Ray 2 Flash reframe to a new aspect ratio. 17 cr/sec.
+Currently unavailable: the provider withdrew Luma Ray 2 Flash on 2026-11-11, so the platform refuses every call up front and charges nothing. When it returns: reframe to a new aspect ratio, 17 cr/sec.
 
 | Param | Type | Required | Default | Notes |
 |-------|------|----------|---------|-------|

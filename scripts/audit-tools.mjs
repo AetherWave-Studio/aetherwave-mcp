@@ -216,8 +216,18 @@ await audit("aetherwave_generate_music", { prompt: "ambient synth pads, slow, ca
     return titles.some((t) => t === ITITLE) ? null : `instrumental title not honoured: got ${JSON.stringify(titles)}`;
   },
 });
-await audit("aetherwave_master_audio", { audioUrl: sourceAudio?.contentUrl, preset: "streaming", trackTitle: "MCP audit master" }, {
-  est: 20, check: (b) => (b.masteredUrl || b.state === "running" ? null : "no masteredUrl"), skip: sourceAudio ? null : "not run (no short mp3 in gallery)",
+// The audit account's gallery may hold no short mp3 (12-03: master_audio went
+// unaudited for that reason alone), so fall back to the shortest audio item now
+// in the gallery, which includes the songs the two calls above just made.
+let masterSource = sourceAudio;
+if (!masterSource) {
+  const again = await call("aetherwave_list_my_creations", { type: "audio", limit: 20 });
+  masterSource = (again.body?.items || [])
+    .filter((a) => a.duration && a.duration < 300 && /^https:\/\//.test(a.contentUrl || ""))
+    .sort((a, b) => a.duration - b.duration)[0];
+}
+await audit("aetherwave_master_audio", { audioUrl: masterSource?.contentUrl, preset: "streaming", trackTitle: "MCP audit master" }, {
+  est: 20, check: (b) => (b.masteredUrl || b.state === "running" ? null : "no masteredUrl"), skip: masterSource ? null : "not run (no audio under 5 min in gallery)",
 });
 // Voiceover on Fish (0.5.0): one short line is the 2-credit minimum.
 await audit("aetherwave_list_voices", {}, { check: (b) => (Array.isArray(b.voices) && b.voices.length >= 9 ? null : "fewer than 9 voices") });
