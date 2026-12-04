@@ -21,4 +21,4 @@ for (const r of j.rows) {
 const pass = j.rows.filter((r) => r.result.startsWith("pass")).length;
 const fail = j.rows.filter((r) => r.result.startsWith("fail")).length;
 const notRun = j.rows.filter((r) => r.result.startsWith("not run")).length;
-console.log(`\nrows ${j.rows.length}: pass ${pass}, fail ${fail}, not run ${notRun}; credits by balance delta this run ${j.spentByDelta} (start ${j.startBalance}, end ${j.endBalance})`);
+console.log(`\nrows ${j.rows.length}: pass ${pass}, fail ${fail}, not run ${notRun}; credits by balance delta over ${(j.runs || [j]).length} run(s) ${j.spentByDelta} (start ${j.startBalance}, end ${j.endBalance})`);

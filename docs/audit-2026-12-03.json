@@ -39,11 +39,11 @@
     "aetherwave_generate_speech",
     "aetherwave_list_voices"
   ],
-  "startBalance": 7115,
+  "startBalance": 7242,
   "endBalance": 7115,
-  "spentByDelta": 0,
-  "spentTracked": 0,
-  "budget": 30,
+  "spentByDelta": 127,
+  "spentTracked": 107,
+  "budget": 300,
   "rows": [
     {
       "tool": "aetherwave_balance",
@@ -137,41 +137,38 @@
     {
       "tool": "aetherwave_get_user_manual",
       "args": {
-        "manual": "mcp",
+        "manual": "graphic-novel",
         "saveTo": "none"
       },
       "est": 0,
       "result": "pass",
-      "ms": 2,
+      "ms": 0,
       "credits": 0,
-      "note": "manual mcp",
-      "response": "{\"manual\":\"mcp\",\"title\":\"AetherWave MCP User Manual\",\"url\":\"https://media.aetherwavestudio.com/manuals/mcp-user-manual.pdf\"}"
+      "note": "manual graphic-novel; row rebuilt from the run 1 log (args from the script); response body not kept"
     },
     {
       "tool": "aetherwave_get_user_manual",
       "args": {
-        "manual": "mcp",
+        "manual": "ugc-studio",
         "saveTo": "none"
       },
       "est": 0,
       "result": "pass",
-      "ms": 2,
+      "ms": 0,
       "credits": 0,
-      "note": "manual mcp",
-      "response": "{\"manual\":\"mcp\",\"title\":\"AetherWave MCP User Manual\",\"url\":\"https://media.aetherwavestudio.com/manuals/mcp-user-manual.pdf\"}"
+      "note": "manual ugc-studio; row rebuilt from the run 1 log (args from the script); response body not kept"
     },
     {
       "tool": "aetherwave_get_user_manual",
       "args": {
-        "manual": "mcp",
+        "manual": "project-studio",
         "saveTo": "none"
       },
       "est": 0,
       "result": "pass",
-      "ms": 2,
+      "ms": 0,
       "credits": 0,
-      "note": "manual mcp",
-      "response": "{\"manual\":\"mcp\",\"title\":\"AetherWave MCP User Manual\",\"url\":\"https://media.aetherwavestudio.com/manuals/mcp-user-manual.pdf\"}"
+      "note": "manual project-studio; row rebuilt from the run 1 log (args from the script); response body not kept"
     },
     {
       "tool": "aetherwave_generate_image",
@@ -331,17 +328,16 @@
     {
       "tool": "aetherwave_generate_music",
       "args": {
-        "prompt": "lo-fi hip hop, warm, short",
-        "lyrics": "Neon lights on a quiet street\nWaveforms rolling to the beat",
-        "title": "MCP Audit 0930",
-        "vocalGender": "f"
+        "prompt": "ambient synth pads, slow, calm",
+        "instrumental": true,
+        "title": "MCP Audit Instrumental",
+        "model": "V4_5"
       },
       "est": 20,
       "result": "pass",
-      "ms": 28232,
-      "credits": 20,
-      "note": "",
-      "response": "{\"taskId\":\"829dfa5e3a9de1e95ae183750e07ceef\",\"status\":\"SUCCESS\",\"tracks\":[{\"id\":\"6cadc9d4-5b0f-4362-98b6-52ffc8ac181b\",\"title\":\"MCP Audit 0930\",\"audioUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/audio/1796343433159-03e28650-audio-6e93aaaa.mp3\",\"streamAudioUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/audio/1796343433159-03e28650-audio-6e93aaaa.mp3\",\"imageUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/image/1796343434289-69f463e9-song-cover.jpg\",\"prompt\":\"Neon lights on a quiet street\\nWaveforms rolling to the beat\",\"tags\":\"lo-fi hip hop, warm, short\",\"duration\":11.12,\"autoSaved\":true,\"creationId\":\"53e05d22-8f65-4a2d-92fe-d1"
+      "ms": 43800,
+      "credits": 0,
+      "note": "charged 20 after the balance read (balance delta 127 vs itemized 107); row rebuilt from the run 1 log (args from the script); response body not kept"
     },
     {
       "tool": "aetherwave_master_audio",
@@ -545,14 +541,14 @@
         "garmentId": 71,
         "color": "Black",
         "placement": "front",
-        "widthIn": 8
+        "widthIn": 8,
+        "async": true
       },
       "est": 3,
       "result": "pass",
-      "ms": 10360,
+      "ms": 3000,
       "credits": 3,
-      "note": "",
-      "response": "{\"status\":\"completed\",\"garment\":\"Unisex Staple T-Shirt | Bella + Canvas 3001\",\"color\":\"Black\",\"placement\":\"front\",\"printArea\":{\"widthIn\":12,\"heightIn\":16,\"dpi\":150},\"printfileUrl\":\"https://media.aetherwavestudio.com/merch/107652780671781232089/1796343538731-ad7863/printfile-front-1800x2400-1796343544444.png\",\"mockups\":[{\"title\":\"front\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/64702404d2e9aaf9e5d767878c67385f/unisex-staple-t-shirt-black-front-6b1206fc19004.jpg\"},{\"title\":\"Front\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/61e9ce69b26dc19a7eb29105db5f5ac8/unisex-staple-t-shirt-black-front-6b1206fc199c7.jpg\"},{\"title\":\"Back\",\"url\":\"https://printful-uploa"
+      "note": "row rebuilt from the run 1 log (args from the script); response body not kept"
     },
     {
       "tool": "aetherwave_merch_mockup_status",
@@ -565,6 +561,18 @@
       "credits": 0,
       "note": "",
       "response": "{\"status\":\"completed\",\"error\":null,\"mockups\":[{\"title\":\"front\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/f3abb48c425e3de21395d7c857d57895/unisex-staple-t-shirt-black-front-6b12070739b42.jpg\"},{\"title\":\"Front\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/d7a612e42e40fe3175b9aef694a19cee/unisex-staple-t-shirt-black-front-6b1207073a475.jpg\"},{\"title\":\"Back\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/37936463f243a6fe4ddc99f6b041236d/unisex-staple-t-shirt-black-back-6b1207073a87d.jpg\"},{\"title\":\"Back\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/2f52acdc7a907d0b5c08c98306273d46/unisex-staple-t-shirt-black-back-6b1207073a"
+    },
+    {
+      "tool": "aetherwave_get_job",
+      "args": {
+        "taskId": "(merch-mockup task key, not kept)",
+        "kind": "merch-mockup"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 700,
+      "credits": 0,
+      "note": "merch-mockup kind; row rebuilt from the run 1 log (args from the script); response body not kept"
     },
     {
       "tool": "aetherwave_printful_list_products",
@@ -606,6 +614,28 @@
       "ms": 0,
       "credits": 0,
       "note": ""
+    }
+  ],
+  "runs": [
+    {
+      "at": "2026-12-04T00:13:11Z",
+      "only": null,
+      "startBalance": 7242,
+      "endBalance": 7115,
+      "spentByDelta": 127,
+      "spentTracked": 107,
+      "budget": 300
+    },
+    {
+      "at": "2026-12-04T00:23:00Z",
+      "only": [
+        "aetherwave_master_audio"
+      ],
+      "startBalance": 7115,
+      "endBalance": 7115,
+      "spentByDelta": 0,
+      "spentTracked": 0,
+      "budget": 30
     }
   ]
 }

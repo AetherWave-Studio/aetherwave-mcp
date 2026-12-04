@@ -16,7 +16,11 @@ const opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] :
 const BUDGET = Number(opt("--budget", 300));
 const OUT = opt("--out", `docs/audit-${new Date().toISOString().slice(0, 10)}.json`);
 const ONLY = opt("--only", "") ? new Set(opt("--only", "").split(",")) : null;
-let prior = {}; try { for (const r of JSON.parse(readFileSync(OUT, "utf8")).rows) prior[r.tool] = prior[r.tool] || r; } catch {}
+// Prior rows are replayed in call order per tool: a tool audited several times
+// (get_user_manual x4, generate_music x2, merch_mockup x2) gets each of its own
+// rows back, not the first one repeated (12-03: that duplicated rows and args).
+let prior = {}, priorFile = null;
+try { priorFile = JSON.parse(readFileSync(OUT, "utf8")); for (const r of priorFile.rows) (prior[r.tool] ||= []).push(r); } catch {}
 const BASE = process.env.AETHERWAVE_BASE_URL || "https://aetherwavestudio.com";
 const envText = (() => { try { return readFileSync(process.env.PLATFORM_ENV_FILE || "E:/Gits/AI-Record-Label-Maker/.env", "utf8"); } catch { return ""; } })();
 const envVal = (k) => (envText.match(new RegExp(`^${k}=(.+)$`, "m"))?.[1] || "").trim().replace(/^"|"$/g, "");
@@ -89,8 +93,8 @@ const follow = async (taskId, kind, extra = {}, maxMs = 10 * 60_000) => {
  * @param check optional (body) => string|null, a contract check; a string is a mismatch note
  */
 async function audit(name, args, { est = 0, check = null, followKind = null, followExtra = {}, note = "", skip = null } = {}) {
-  if (ONLY && !ONLY.has(name) && prior[name]) {
-    const old = prior[name];
+  if (ONLY && !ONLY.has(name) && prior[name]?.length) {
+    const old = prior[name].shift();
     rows.push(old);
     let body; try { body = JSON.parse(old.response); } catch { body = undefined; }
     log(name, "-> (prior run)", old.result);
@@ -295,7 +299,15 @@ if (PRINTFUL) {
 await audit("aetherwave_shop_create_listing", {}, { skip: "not run (creates a real product in AetherWave's Printful store and a /shop listing; not reversible from the tool)" });
 
 const endBalance = await balance();
-const summary = { registered: tools.map((t) => t.name), startBalance, endBalance, spentByDelta: startBalance - endBalance, spentTracked: spent, budget: BUDGET, rows };
+// One entry per run in `runs`; the top-level figures cover the whole file (first
+// run's start balance to this run's end), so an --only re-run no longer replaces
+// the full run's budget and spend with its own (12-03).
+const thisRun = { at: new Date().toISOString(), only: ONLY ? [...ONLY] : null, startBalance, endBalance, spentByDelta: startBalance - endBalance, spentTracked: spent, budget: BUDGET };
+const runs = ONLY && priorFile
+  ? [...(priorFile.runs || [{ at: null, only: null, startBalance: priorFile.startBalance, endBalance: priorFile.endBalance, spentByDelta: priorFile.spentByDelta, spentTracked: priorFile.spentTracked, budget: priorFile.budget }]), thisRun]
+  : [thisRun];
+const first = runs[0];
+const summary = { registered: tools.map((t) => t.name), startBalance: first.startBalance, endBalance, spentByDelta: first.startBalance - endBalance, spentTracked: runs.reduce((n, r) => n + (r.spentTracked || 0), 0), budget: first.budget, runs, rows };
 writeFileSync(OUT, JSON.stringify(summary, null, 2));
 console.log(`\nbalance ${startBalance} -> ${endBalance} (spent ${startBalance - endBalance}); pass ${rows.filter((r) => r.result.startsWith("pass")).length}, fail ${rows.filter((r) => r.result.startsWith("fail")).length}, not run ${rows.filter((r) => r.result.startsWith("not run")).length}`);
 await mcp.close();
