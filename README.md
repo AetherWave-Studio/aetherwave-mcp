@@ -13,7 +13,7 @@ One install. One token. Thirty-five default tools covering:
 - **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5
 - **Image utility** - 2x / 4x upscale, Recraft background removal (with fal BiRefNet v2 fallback), Reframe (outpaints to a new aspect ratio)
 - **Video** - Grok Imagine 1.5, Seedance 2.0 / 2.5, Hailuo 2.3, Kling 2.6 to 4.0, VEO 3.1, Wan 2.7, Happy Horse
-- **Video utility** - Atlas upscaler (1080p/2K), rembg u2netp background removal, Luma Ray 2 Flash reframe
+- **Video utility** - Atlas upscaler (1080p/2K), rembg u2netp background removal, Luma Ray 3.2 reframe
 - **Audio mastering** - 12 genre/style presets via the AetherWave Python service
 - **Voiceover** - text to speech in 9 voices on Fish Audio, 5 credits per 1,000 characters
 - **Gallery** - upload your own images, audio and video (local file, URL or data URL), and a paginated list of your saved creations
@@ -116,7 +116,7 @@ AETHERWAVE_API_KEY=aw_live_... npx -y @aetherwave-studio/mcp
 | `aetherwave_remove_background` | Recraft primary + fal BiRefNet v2 fallback (auto failover). Output auto-saved to gallery |
 | `aetherwave_upscale_video` | Atlas (1080p, 2K) or BytePlus (1080p to 8K) video upscale |
 | `aetherwave_remove_background_video` | Frame-by-frame bg removal via rembg u2netp. Transparent WebM or solid color output. 2 cr/sec |
-| `aetherwave_reframe_video` | Luma Ray 2 Flash reframe to new aspect ratio (currently unavailable: the provider withdrew the engine; calls are refused, 0 credits) |
+| `aetherwave_reframe_video` | Luma Ray 3.2 reframe to a new aspect ratio, 540p, clips up to 10 s. 17 cr per started second |
 | `aetherwave_master_audio` | AI mastering across 12 genre/style presets. 20 cr/track, free on Artist / Producer / Mogul / Ultimate plans |
 | `aetherwave_list_my_creations` | Paginated gallery read for chained workflows |
 | `aetherwave_upload_to_gallery` | Put your own image, audio or video into your gallery from a local file (npx only), a URL or a data URL. Free, counts against storage, up to 95 MB |
@@ -511,13 +511,13 @@ Frame-by-frame background removal via rembg u2netp on AetherWave's Python servic
 
 ### `aetherwave_reframe_video`
 
-Currently unavailable: the provider withdrew Luma Ray 2 Flash on 2026-11-11, so the platform refuses every call up front and charges nothing. When it returns: reframe to a new aspect ratio, 17 cr/sec.
+Reframes a video to a new aspect ratio with Luma Ray 3.2, painting in the new edges. Clips up to 10 seconds; output is 540p and as long as the source. 17 credits per started second of source (5 s = 85, 5.2 s = 102), charged only on delivery. A longer clip or an unsupported ratio is refused up front, 0 credits. (Luma Ray 2 Flash, the engine before, was withdrawn by its provider on 2026-11-11; the tool was off until 0.5.6.)
 
 | Param | Type | Required | Default | Notes |
 |-------|------|----------|---------|-------|
-| `videoUrl` | string | yes | - | Public URL of source video (MP4) |
+| `videoUrl` | string | yes | - | Public URL of source video (MP4), 10 seconds or less |
 | `reframeAspectRatio` | enum | yes | - | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
-| `reframePrompt` | string | no | - | Optional steering prompt for new edge content (e.g. "extend the sky with sunset clouds") |
+| `reframePrompt` | string | no | - | Optional steering prompt for new edge content (e.g. "extend the sky with sunset clouds"). Without one the scene is extended to match |
 
 **Returns:** `{ taskId, status, videoUrl, autoSaved, creationId }`
 
@@ -815,6 +815,8 @@ Not exposed via MCP. Soul Forge remains a consumer feature on the web at https:/
 ## Versioning
 
 This package follows semver. Tools that change behavior in a breaking way will bump the major version. New tools and additive parameters bump the minor version. Bug fixes bump the patch version.
+
+**0.5.6**: `aetherwave_reframe_video` is back, on Luma Ray 3.2 (platform #2168): 540p, clips up to 10 seconds, 17 credits per started second of source, charged only on delivery; a longer clip or an unsupported ratio is refused up front with 0 credits. 35 default tools, unchanged.
 
 **0.5.5**: `aetherwave_reframe_image` matches the platform's new Reframe (since 2026-11-11): one flat price of 12 credits, eleven exact shapes (adds 3:2, 2:3, 5:4, 4:5, 9:21), and the ratio is sent as given. `speed` is accepted and ignored; the old 5 / 10 / 14 tiers are gone. `aetherwave_reframe_video` says it is currently unavailable (its engine, Luma Ray 2 Flash, was withdrawn by the provider; the platform refuses every call and charges nothing) and points to reframe_image plus generate_video instead. `aetherwave_edit_image` no longer offers the retired `qwen-image-edit`, and no Qwen model takes a count. `server.json` lists the remote OAuth host. `aetherwave_generate_video` defaults to Grok Imagine 1.5 (`grok-imagine-1-5-preview`; the retired 1.0 ids still run on it), `aetherwave_list_video_models` names the current lineup, and `aetherwave_master_audio` says Artist plans master free. 35 default tools, unchanged.
 
