@@ -32,6 +32,7 @@ import { fetchPublic, registerGalleryTools } from "./gallery.js";
 import { registerAudioTools } from "./audio.js";
 import { MAX_IMAGE_COUNT, imageCountBody } from "./image-count.js";
 import { musicRequestBody } from "./music-body.js";
+import { neutralModelList, neutralPayload, upscaleEngineSchema, upscaleEngineToRoute } from "./neutral.js";
 import { REFRAME_IMAGE_CREDITS, REFRAME_RATIOS, reframeImageBody } from "./reframe.js";
 import { CHARACTER_DEFAULT_IMAGE_MODEL, IMAGE_MAX_REFERENCES, VIDEO_MAX_REFERENCES, applyCharacter, resolveCharacter, type ResolvedCharacter } from "./characters.js";
 
@@ -347,7 +348,7 @@ Comic script/draw/assemble progress is per project, not per task: use aetherwave
             : failed
               ? "The job failed; see error. A failed job is refunded server-side."
               : "Still running. Poll again in ~10 s.",
-          raw: status,
+          raw: neutralPayload(status),
         });
       } catch (err) {
         return errorResult(err);
@@ -388,7 +389,7 @@ Comic script/draw/assemble progress is per project, not per task: use aetherwave
     async () => {
       try {
         const data = await client.get<any>("/api/image/models", "public");
-        return jsonResult(data);
+        return jsonResult(neutralModelList(data));
       } catch (err) {
         return errorResult(err);
       }
@@ -428,7 +429,7 @@ Comic script/draw/assemble progress is per project, not per task: use aetherwave
     async () => {
       try {
         const data = await client.get<any>("/api/video/models", "public");
-        return jsonResult(data);
+        return jsonResult(neutralModelList(data));
       } catch (err) {
         return errorResult(err);
       }
@@ -691,7 +692,7 @@ If the user simply says "edit this image" with no other signal, default to \`gro
     },
   );
 
-  // ─── upscale image (Atlas) ───────────────────────────────────────────────
+  // ─── upscale image ───────────────────────────────────────────────────────
   server.registerTool(
     "aetherwave_upscale_image",
     {
@@ -741,14 +742,14 @@ If the user simply says "edit this image" with no other signal, default to \`gro
     },
   );
 
-  // ─── remove background (Recraft) ─────────────────────────────────────────
+  // ─── remove background ───────────────────────────────────────────────────
   server.registerTool(
     "aetherwave_remove_background",
     {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
-      title: "Remove background from image (Recraft + fal.ai BiRefNet v2 fallback)",
+      title: "Remove background from image",
       description:
-        "Strips the background from an image, returning a PNG with transparent alpha. Pass a public `imageUrl`. Useful for product shots, character cutouts, logo isolation, or compositing onto a new background. ~5 credits per image. Recraft is the primary provider; on outage the tool auto-falls back to fal.ai BiRefNet v2 so single-image calls never silently fail. Works best on photographic subjects (people, products, animals); transparent-PNG inputs have no foreground to segment." + RETURNS_NOTE,
+        "Strips the background from an image, returning a PNG with transparent alpha. Pass a public `imageUrl`. Useful for product shots, character cutouts, logo isolation, or compositing onto a new background. ~5 credits per image. Runs on Recraft background removal; if that is unavailable the platform fails over to a second engine (BiRefNet v2) on its own, so single-image calls never silently fail. Works best on photographic subjects (people, products, animals); transparent-PNG inputs have no foreground to segment." + RETURNS_NOTE,
       inputSchema: {
         imageUrl: z
           .string()
@@ -784,7 +785,7 @@ If the user simply says "edit this image" with no other signal, default to \`gro
     },
   );
 
-  // ─── reframe image (fal Bria Expand, flat price) ─────────────────────────
+  // ─── reframe image (Bria Expand, flat price) ─────────────────────────────
   server.registerTool(
     "aetherwave_reframe_image",
     {
@@ -835,15 +836,15 @@ If the user simply says "edit this image" with no other signal, default to \`gro
     },
   );
 
-  // ─── upscale video (Atlas / BytePlus) ────────────────────────────────────
+  // ─── upscale video (standard / extended engine) ──────────────────────────
   server.registerTool(
     "aetherwave_upscale_video",
     {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
-      title: "Upscale video (Atlas / BytePlus)",
+      title: "Upscale video",
       description:
-        "Upscales a source video. Pass a public `videoUrl` and a target tier. Two engines: Atlas reaches 1080p and 2k only (7 and 10 cr/s; clips up to 53s at 1080p and 23s at 2k, source <=30fps); BytePlus also reaches 4k and 8k (4/8/16/62 cr/s at 1080p/2k/4k/8k) and is selected automatically for 4k and 8k. " +
-        "IMPORTANT, A TIER IS NOT A DIMENSION. These names are 16:9 standards, so '4k' means the 3840x2160 BOX and the source is fitted inside it, which means the SMALLER dimension wins. A square source at '4k' returns 2160x2160, NOT 3840x3840. Measured. A 3:4 source at Atlas '2k' returned 1664x2216. " +
+        "Upscales a source video. Pass a public `videoUrl` and a target tier. Two engines: 'standard' reaches 1080p and 2k only (7 and 10 cr/s; clips up to 53s at 1080p and 23s at 2k, source <=30fps); 'extended' also reaches 4k and 8k (4/8/16/62 cr/s at 1080p/2k/4k/8k) and is selected automatically for 4k and 8k. " +
+        "IMPORTANT, A TIER IS NOT A DIMENSION. These names are 16:9 standards, so '4k' means the 3840x2160 BOX and the source is fitted inside it, which means the SMALLER dimension wins. A square source at '4k' returns 2160x2160, NOT 3840x3840. Measured. A 3:4 source at '2k' on the standard engine returned 1664x2216. " +
         "So never assume a tier lands on an exact pixel target: pick the highest sensible tier, then resize to exact dimensions in ffmpeg. Do NOT escalate to 8k to compensate, it is 62 cr/s to buy reconstruction a free lanczos resize gets you. " +
         "For reference, Apple Music Album Motion Artwork requires exactly 3840x3840 and 2048x2732, and no tier produces either directly. Returns the upscaled video URL (R2-hosted)." + RETURNS_NOTE,
       inputSchema: {
@@ -855,13 +856,12 @@ If the user simply says "edit this image" with no other signal, default to \`gro
           .enum(["1080p", "2k", "4k", "8k"])
           .optional()
           .describe(
-            "Target TIER, not exact dimensions. Defaults to '1080p'. The source is fitted inside a 16:9 box, so the smaller dimension wins: a square at '4k' yields 2160x2160. '4k' and '8k' need BytePlus and route there automatically.",
+            "Target TIER, not exact dimensions. Defaults to '1080p'. The source is fitted inside a 16:9 box, so the smaller dimension wins: a square at '4k' yields 2160x2160. '4k' and '8k' need the extended engine and route there automatically.",
           ),
-        upscaleProvider: z
-          .enum(["atlas", "byteplus"])
+        upscaleProvider: upscaleEngineSchema
           .optional()
           .describe(
-            "Which engine. Defaults to Atlas at 1080p/2k. BytePlus is cheaper at both shared tiers and is forced for 4k/8k, which Atlas cannot produce.",
+            "Which engine: 'standard' or 'extended'. Defaults to 'standard' at 1080p/2k. 'extended' is cheaper at both shared tiers and is forced for 4k/8k, which 'standard' cannot produce.",
           ),
         ...waitArgs,
       },
@@ -874,7 +874,7 @@ If the user simply says "edit this image" with no other signal, default to \`gro
             tool: "upscale",
             videoUrl: args.videoUrl,
             targetResolution: args.targetResolution || "1080p",
-            ...(args.upscaleProvider ? { upscaleProvider: args.upscaleProvider } : {}),
+            ...(args.upscaleProvider ? { upscaleProvider: upscaleEngineToRoute(args.upscaleProvider) } : {}),
           },
           statusPath: (id) => `/api/video/edit/status/${id}`,
           timeoutMs: 10 * 60_000,
@@ -1186,10 +1186,9 @@ Ask the user only when:
           taskId,
           state: status.state || status.status,
           videoUrl,
-          fallbackProvider: status?.data?.fallbackProvider ?? null,
+          usedFallback: status?.data?.fallbackProvider ? true : false,
           autoSaved: status?.autoSaved ?? null,
           creationId: status?.creationId ?? null,
-          kieTaskId: status?.kieTaskId ?? null,
         });
       } catch (err) {
         return errorResult(err);

@@ -427,8 +427,8 @@ export class AetherwaveClient {
         /* A FAILED MUST BE SEEN TWICE BEFORE IT IS BELIEVED.
          *
          * On the 2026-09-30 audit /api/reframe-image reported FAILED for one
-         * poll (its KIE queue status leaks straight into the task state), then
-         * fell back to fal, went back to PROCESSING, and finished SUCCESS with
+         * poll (an upstream queue status leaks straight into the task state), then
+         * failed over to its second engine, went back to PROCESSING, and finished SUCCESS with
          * the 5 credits charged. This tool had already told the caller the job
          * failed. One extra poll interval on a real failure is cheap; a false
          * failure on a paid, successful job is the bug this file exists to
