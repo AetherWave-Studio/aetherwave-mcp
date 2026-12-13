@@ -11,9 +11,9 @@ One install. One token. Thirty-five default tools covering:
 - **Music** - Suno V3.5 / V4 / V4.5 / V5 / V5.5 / V6
 - **Image gen** - Grok Imagine, GPT Image 2, Seedream V4, Wan 2.7, Nano Banana 2, Flux 2, Qwen Image, Z-Image Turbo
 - **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5
-- **Image utility** - 2x / 4x upscale, Recraft background removal (with fal BiRefNet v2 fallback), Reframe (outpaints to a new aspect ratio)
+- **Image utility** - 2x / 4x upscale, Recraft background removal (with automatic BiRefNet v2 failover), Reframe (outpaints to a new aspect ratio)
 - **Video** - Grok Imagine 1.5, Seedance 2.0 / 2.5, Hailuo 2.3, Kling 2.6 to 4.0, VEO 3.1, Wan 2.7, Happy Horse
-- **Video utility** - Atlas upscaler (1080p/2K), rembg u2netp background removal, Luma Ray 3.2 reframe
+- **Video utility** - video upscaler (1080p to 8K), rembg u2netp background removal, Luma Ray 3.2 reframe
 - **Audio mastering** - 12 genre/style presets via the AetherWave Python service
 - **Voiceover** - text to speech in 9 voices on Fish Audio, 5 credits per 1,000 characters
 - **Gallery** - upload your own images, audio and video (local file, URL or data URL), and a paginated list of your saved creations
@@ -113,8 +113,8 @@ AETHERWAVE_API_KEY=aw_live_... npx -y @aetherwave-studio/mcp
 | `aetherwave_edit_image` | I2I editing. Default `grok-imagine-i2i` (10 cr, one image) |
 | `aetherwave_upscale_image` | 2x or 4x upscale, 4 cr |
 | `aetherwave_reframe_image` | Reframe to a new aspect ratio (outpaints edges, 12 cr flat) |
-| `aetherwave_remove_background` | Recraft primary + fal BiRefNet v2 fallback (auto failover). Output auto-saved to gallery |
-| `aetherwave_upscale_video` | Atlas (1080p, 2K) or BytePlus (1080p to 8K) video upscale |
+| `aetherwave_remove_background` | Recraft primary + BiRefNet v2 fallback (auto failover). Output auto-saved to gallery |
+| `aetherwave_upscale_video` | Video upscale, standard engine (1080p, 2K) or extended engine (1080p to 8K) |
 | `aetherwave_remove_background_video` | Frame-by-frame bg removal via rembg u2netp. Transparent WebM or solid color output. 2 cr/sec |
 | `aetherwave_reframe_video` | Luma Ray 3.2 reframe to a new aspect ratio, 540p, clips up to 10 s. 17 cr per started second |
 | `aetherwave_master_audio` | AI mastering across 12 genre/style presets. 20 cr/track, free on Artist / Producer / Mogul / Ultimate plans |
@@ -405,7 +405,7 @@ T2V or I2V. Submits, polls for up to ~45 s, and returns the URL if the render fi
 | `async` | bool | no | `false` | Return a `taskId` immediately instead of waiting |
 | `wait` | bool | no | `false` | Block up to 8 min. Only if your client permits calls over 60 s |
 
-**Returns (finished):** `{ taskId, state, videoUrl, fallbackProvider, autoSaved, creationId, kieTaskId }`
+**Returns (finished):** `{ taskId, state, videoUrl, usedFallback, autoSaved, creationId }`
 **Returns (still rendering, or `async`):** `{ state: "running", taskId, kind: "video", checkWith, pollEverySeconds, next }`
 
 > A render takes 1-8 minutes and most MCP clients abandon a call at 60 seconds (`MCP error -32001`), so this tool returns `state: "running"` within ~45 s and you poll `aetherwave_get_job`. The job itself is submitted, billed and saved to your gallery regardless of what the client does.
@@ -475,7 +475,7 @@ Reframe. Outpaints edges to fit a new aspect ratio: the source is kept whole and
 
 ### `aetherwave_remove_background`
 
-Recraft primary + fal.ai BiRefNet v2 fallback. ~5 cr per image.
+Recraft primary + BiRefNet v2 fallback. ~5 cr per image.
 
 | Param | Type | Required | Default | Notes |
 |-------|------|----------|---------|-------|
@@ -485,15 +485,15 @@ Recraft primary + fal.ai BiRefNet v2 fallback. ~5 cr per image.
 
 ### `aetherwave_upscale_video`
 
-Two engines. Atlas reaches 1080p and 2K; BytePlus reaches 1080p, 2K, 4K and 8K and is selected automatically for 4K and 8K.
+Two engines. `standard` reaches 1080p and 2K; `extended` reaches 1080p, 2K, 4K and 8K and is selected automatically for 4K and 8K.
 
 A tier is not a dimension: the names are 16:9 standards, so the source is fitted inside the tier's box and the smaller dimension wins. A square source at `4k` returns 2160x2160, not 3840x3840. For an exact pixel target, take the highest sensible tier and resize in ffmpeg.
 
 | Param | Type | Required | Default | Notes |
 |-------|------|----------|---------|-------|
 | `videoUrl` | string | yes | - | Public URL of source video (MP4) |
-| `targetResolution` | enum | no | `1080p` | `1080p`, `2k`, `4k`, `8k`. Atlas: 7 cr/s at 1080p (up to 53s), 10 cr/s at 2k (up to 23s), source 30fps or less. BytePlus: 4 / 8 / 16 / 62 cr/s |
-| `upscaleProvider` | enum | no | `atlas` at 1080p/2k | `atlas` or `byteplus`. 4k and 8k always run on BytePlus |
+| `targetResolution` | enum | no | `1080p` | `1080p`, `2k`, `4k`, `8k`. standard: 7 cr/s at 1080p (up to 53s), 10 cr/s at 2k (up to 23s), source 30fps or less. extended: 4 / 8 / 16 / 62 cr/s |
+| `upscaleProvider` | enum | no | `standard` at 1080p/2k | `standard` or `extended`. 4k and 8k always run on `extended`. The 0.5.x values are still accepted |
 
 **Returns:** `{ taskId, status, videoUrl, autoSaved, creationId }`
 
@@ -798,7 +798,7 @@ The provider is queueing. The job may still complete server-side - check the Aet
 The source must be a public https link the platform can download. Upload a local file with `aetherwave_upload_to_gallery` first and pass the URL it returns. An `aspectRatio` outside the list in the tool is refused before any credit is charged.
 
 **"internal error, please try again later" on remove_background**
-KIE Recraft transient outage. The tool will auto-fall-back to fal.ai BiRefNet v2 on retry, but a single call returning this error means both providers refused. Wait a minute and retry.
+Transient outage of the background removal engine. The platform fails over to BiRefNet v2 on its own, so a call returning this error means both engines refused. Wait a minute and retry.
 
 **Comic status says `drawing: "stalled"`**
 The drawing run ended with panels left: a server restart, the balance ran out, or it was stopped. Call `aetherwave_comic_draw` again; it draws only the missing panels and charges only for panels that succeed.
@@ -815,6 +815,8 @@ Not exposed via MCP. Soul Forge remains a consumer feature on the web at https:/
 ## Versioning
 
 This package follows semver. Tools that change behavior in a breaking way will bump the major version. New tools and additive parameters bump the minor version. Bug fixes bump the patch version.
+
+**0.5.7**: no supplier names in what the tools show. `list_image_models` and `list_video_models` drop the routing fields and supplier text from the platform's model lists (model ids, prices and capabilities unchanged); `get_job`'s `raw` gets the same guard; `generate_video` returns `usedFallback` (true or false) in place of `fallbackProvider` and no longer returns the upstream task id; `upscale_video` names its engines `standard` and `extended` (the 0.5.6 values are still accepted). 35 default tools, unchanged.
 
 **0.5.6**: `aetherwave_reframe_video` is back, on Luma Ray 3.2 (platform #2168): 540p, clips up to 10 seconds, 17 credits per started second of source, charged only on delivery; a longer clip or an unsupported ratio is refused up front with 0 credits. 35 default tools, unchanged.
 
