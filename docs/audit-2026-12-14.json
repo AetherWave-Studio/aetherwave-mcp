@@ -1,0 +1,641 @@
+{
+  "registered": [
+    "aetherwave_list_characters",
+    "aetherwave_get_job",
+    "aetherwave_balance",
+    "aetherwave_list_image_models",
+    "aetherwave_list_master_presets",
+    "aetherwave_list_video_models",
+    "aetherwave_generate_image",
+    "aetherwave_edit_image",
+    "aetherwave_upscale_image",
+    "aetherwave_remove_background",
+    "aetherwave_reframe_image",
+    "aetherwave_upscale_video",
+    "aetherwave_remove_background_video",
+    "aetherwave_reframe_video",
+    "aetherwave_generate_video",
+    "aetherwave_generate_music",
+    "aetherwave_master_audio",
+    "aetherwave_list_my_creations",
+    "aetherwave_comic_estimate",
+    "aetherwave_comic_create",
+    "aetherwave_comic_character_reference",
+    "aetherwave_comic_write_script",
+    "aetherwave_comic_draw",
+    "aetherwave_comic_assemble",
+    "aetherwave_comic_status",
+    "aetherwave_comic_redraw_panel",
+    "aetherwave_comic_export",
+    "aetherwave_merch_garments",
+    "aetherwave_merch_prepare_design",
+    "aetherwave_merch_mockup",
+    "aetherwave_merch_mockup_status",
+    "aetherwave_printful_create_product",
+    "aetherwave_printful_list_products",
+    "aetherwave_shop_create_listing",
+    "aetherwave_upload_to_gallery",
+    "aetherwave_get_user_manual",
+    "aetherwave_generate_speech",
+    "aetherwave_list_voices"
+  ],
+  "startBalance": 4270,
+  "endBalance": 4111,
+  "spentByDelta": 159,
+  "spentTracked": 119,
+  "budget": 300,
+  "runs": [
+    {
+      "at": "2026-12-14T16:30:09.175Z",
+      "only": null,
+      "startBalance": 4270,
+      "endBalance": 4111,
+      "spentByDelta": 159,
+      "spentTracked": 119,
+      "budget": 300
+    }
+  ],
+  "rows": [
+    {
+      "tool": "aetherwave_balance",
+      "args": {},
+      "est": 0,
+      "result": "pass",
+      "ms": 835,
+      "credits": 0,
+      "note": "",
+      "response": "{\"success\":true,\"username\":\"Boss-Free\",\"credits\":4270,\"subscription_plan\":\"ultimate\"}"
+    },
+    {
+      "tool": "aetherwave_list_characters",
+      "args": {},
+      "est": 0,
+      "result": "pass",
+      "ms": 618,
+      "credits": 0,
+      "note": "",
+      "response": "{\"count\":7,\"characters\":[{\"id\":\"6d1b4899-d8dd-4d12-b551-9fda39372c5b\",\"name\":\"Katie Lee\",\"handle\":\"@Katie_Lee\",\"teamName\":\"ICONIC! UGC Team\",\"status\":\"active\",\"identityBlock\":\"CORE IDENTITY: same woman, Korean, high cheekbones, soft almond eyes, full natural lips, clear smooth skin, 22 years old, 5'8 tall lean, straight jet-black long hair - face identity locked, do not age, do not change ethnicity, do not change face shape\",\"negativeLock\":\"deformed face, different face, face swap, age change, plastic surgery, heavy makeup altering bone structure, different eye color, extra face\",\"referenceImages\":[\"https://media.aetherwavestudio.com/users/107652780671781232089/image/1790056366158-9f67fd6d-i"
+    },
+    {
+      "tool": "aetherwave_list_image_models",
+      "args": {},
+      "est": 0,
+      "result": "pass",
+      "ms": 145,
+      "credits": 0,
+      "note": "",
+      "response": "{\"success\":true,\"models\":{\"grok-imagine-t2i\":{\"name\":\"Grok Imagine\",\"fallbackCredits\":{\"fixed\":6},\"credits\":{\"tiered\":{\"standard\":6,\"pro\":7}},\"supportsQuality\":true,\"qualityOptions\":[\"standard\",\"pro\"],\"qualityAppliesToI2I\":false,\"outputCount\":2,\"outputCountByQuality\":{\"standard\":2,\"pro\":2},\"outputCountI2I\":1,\"supportsAspectRatio\":true,\"supportsReferenceImages\":true,\"supportsImageEdit\":true,\"maxReferenceImages\":5,\"requiresImage\":false,\"aspectRatioOptions\":[\"9:16\",\"16:9\",\"2:3\",\"3:2\",\"1:1\"],\"family\":\"grok-imagine\",\"hasFailover\":true},\"grok-imagine-i2i\":{\"name\":\"Grok Imagine I2I\",\"fallbackCredits\":{\"fixed\":8},\"credits\":{\"fixed\":10},\"editCredits\":10,\"outputCount\":1,\"requiresImage\":true,\"supportsI"
+    },
+    {
+      "tool": "aetherwave_list_video_models",
+      "args": {},
+      "est": 0,
+      "result": "pass",
+      "ms": 139,
+      "credits": 0,
+      "note": "",
+      "response": "{\"success\":true,\"models\":{\"veo3-fast\":{\"name\":\"VEO 3.1 Fast\",\"credits\":{\"fixed\":84},\"duration\":{\"show\":true,\"options\":[\"4\",\"6\",\"8\"],\"default\":\"8\"},\"aspectRatio\":{\"show\":true,\"options\":[\"16:9\",\"9:16\"],\"default\":\"16:9\"},\"resolution\":{\"show\":false},\"imageSupport\":{\"firstFrame\":true,\"lastFrame\":true,\"reference\":true},\"estimatedTime\":\"~2 mins\",\"family\":\"veo3_fast\"},\"veo3-quality\":{\"name\":\"VEO 3.1 Quality\",\"credits\":{\"fixed\":350},\"duration\":{\"show\":true,\"options\":[\"4\",\"6\",\"8\"],\"default\":\"8\"},\"aspectRatio\":{\"show\":true,\"options\":[\"16:9\",\"9:16\"],\"default\":\"16:9\"},\"resolution\":{\"show\":false},\"imageSupport\":{\"firstFrame\":true,\"lastFrame\":true,\"reference\":true},\"estimatedTime\":\"~3-5 mins\",\"family\":\"veo"
+    },
+    {
+      "tool": "aetherwave_list_master_presets",
+      "args": {},
+      "est": 0,
+      "result": "pass",
+      "ms": 186,
+      "credits": 0,
+      "note": "",
+      "response": "{\"presets\":[{\"description\":\"Optimized for Spotify, Apple Music, YouTube. Safe and balanced.\",\"difficulty\":\"beginner\",\"dsp\":{\"comp_attack_ms\":15,\"comp_ratio\":2.5,\"comp_release_ms\":150,\"comp_threshold\":-18,\"high_shelf_freq\":10000,\"high_shelf_gain\":1,\"highpass_freq\":30,\"limiter_threshold\":-1,\"low_shelf_freq\":100,\"low_shelf_gain\":0.5},\"icon\":\"📱\",\"id\":\"streaming\",\"name\":\"Streaming Ready\",\"tags\":[\"spotify\",\"apple music\",\"youtube\",\"general\"],\"target_lufs\":-14},{\"description\":\"Maximum impact for competitive loudness. Use sparingly.\",\"difficulty\":\"intermediate\",\"dsp\":{\"comp_attack_ms\":5,\"comp_ratio\":4,\"comp_release_ms\":80,\"comp_threshold\":-15,\"high_shelf_freq\":8000,\"high_shelf_gain\":2,\"highpass_freq"
+    },
+    {
+      "tool": "aetherwave_list_my_creations",
+      "args": {
+        "type": "video",
+        "limit": 300
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 381,
+      "credits": 0,
+      "note": "",
+      "response": "{\"items\":[{\"id\":\"1f6a9298-7e5a-4c31-a395-e25b332d924c\",\"type\":\"video\",\"title\":\"Trimmed Video\",\"prompt\":\"\",\"model\":\"video-trim\",\"createdAt\":\"2026-12-13T22:23:50.381Z\",\"isFavorite\":false,\"contentUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/video/1797200625773-b8d2d154-trimmed-video-1797200625773.mp4\",\"thumbnailUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/image/1797200629703-014ca540-video-thumb-1797200629702.png\",\"visibility\":\"private\",\"rating\":\"general\",\"duration\":null,\"likeCount\":0,\"totalPlays\":0,\"metadata\":{\"model\":\"video-trim\",\"prompt\":\"Trimmed Video\",\"savedBy\":\"server\",\"tileFor\":\"https://media.aetherwavestudio.com/users/107652780671781232089"
+    },
+    {
+      "tool": "aetherwave_upload_to_gallery",
+      "args": {
+        "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        "title": "MCP audit 2026-12-14 (delete me)"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 1632,
+      "credits": 0,
+      "note": "leaves one 1x1 image in the gallery",
+      "response": "{\"success\":true,\"creationId\":\"f8b1df12-964e-43d4-b338-de4809e8d27d\",\"url\":\"https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265318907-ab7127d2-upload.png\",\"type\":\"image\",\"title\":\"MCP audit 2026-12-14 (delete me)\",\"sizeBytes\":70,\"next\":\"Use this url as the input to any other AetherWave tool. It is permanent and is listed by aetherwave_list_my_creations.\"}"
+    },
+    {
+      "tool": "aetherwave_get_user_manual",
+      "args": {
+        "manual": "mcp",
+        "saveTo": "none"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 3,
+      "credits": 0,
+      "note": "manual mcp",
+      "response": "{\"manual\":\"mcp\",\"title\":\"AetherWave MCP User Manual\",\"url\":\"https://media.aetherwavestudio.com/manuals/mcp-user-manual.pdf\"}"
+    },
+    {
+      "tool": "aetherwave_get_user_manual",
+      "args": {
+        "manual": "graphic-novel",
+        "saveTo": "none"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 1,
+      "credits": 0,
+      "note": "manual graphic-novel",
+      "response": "{\"manual\":\"graphic-novel\",\"title\":\"Graphic Novel Studio User Manual\",\"url\":\"https://media.aetherwavestudio.com/manuals/graphic-novel-user-manual.pdf\"}"
+    },
+    {
+      "tool": "aetherwave_get_user_manual",
+      "args": {
+        "manual": "ugc-studio",
+        "saveTo": "none"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 1,
+      "credits": 0,
+      "note": "manual ugc-studio",
+      "response": "{\"manual\":\"ugc-studio\",\"title\":\"UGC Studio User Manual\",\"url\":\"https://media.aetherwavestudio.com/manuals/ugc-studio-user-manual.pdf\"}"
+    },
+    {
+      "tool": "aetherwave_get_user_manual",
+      "args": {
+        "manual": "project-studio",
+        "saveTo": "none"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 2,
+      "credits": 0,
+      "note": "manual project-studio",
+      "response": "{\"manual\":\"project-studio\",\"title\":\"Project Studio User Manual\",\"url\":\"https://media.aetherwavestudio.com/manuals/project-studio-user-manual.pdf\"}"
+    },
+    {
+      "tool": "aetherwave_generate_image",
+      "args": {
+        "prompt": "AetherWave Studio audit: a neon pink and cyan waveform over a dark studio desk, minimal, no text",
+        "model": "z-image-turbo",
+        "aspectRatio": "1:1"
+      },
+      "est": 3,
+      "result": "pass",
+      "ms": 22128,
+      "credits": 5,
+      "note": "",
+      "response": "{\"taskId\":\"img_1797265324277_74sbw1dr2\",\"state\":\"SUCCESS\",\"images\":[\"https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265344741-1d71408a-image-61116c8b.png\"],\"autoSaved\":true,\"creationIds\":[]}"
+    },
+    {
+      "tool": "aetherwave_get_job",
+      "args": {
+        "taskId": "img_1797265324277_74sbw1dr2",
+        "kind": "image"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 127,
+      "credits": 0,
+      "note": "",
+      "response": "{\"taskId\":\"img_1797265324277_74sbw1dr2\",\"kind\":\"image\",\"state\":\"SUCCESS\",\"done\":true,\"failed\":false,\"videoUrl\":null,\"imageUrls\":[\"https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265344741-1d71408a-image-61116c8b.png\"],\"autoSaved\":true,\"error\":null,\"raw\":{\"taskId\":\"img_1797265324277_74sbw1dr2\",\"state\":\"SUCCESS\",\"model\":\"z-image-turbo\",\"prompt\":\"AetherWave Studio audit: a neon pink and cyan waveform over a dark studio desk, minimal, no text\",\"userId\":\"107652780671781232089\",\"creditCost\":5,\"perImageCost\":0,\"isPerImageModel\":false,\"fixedCost\":5,\"admissionCharge\":5,\"actualCreditCost\":5,\"isGrokFreeGen\":false,\"grokFreeAllowance\":0,\"isUgcFreePackView\":false,\"createdAt\":17972"
+    },
+    {
+      "tool": "aetherwave_edit_image",
+      "args": {
+        "prompt": "make the waveform gold",
+        "imageUrl": "https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265344741-1d71408a-image-61116c8b.png",
+        "model": "grok-imagine-i2i"
+      },
+      "est": 6,
+      "result": "pass",
+      "ms": 43362,
+      "credits": 8,
+      "note": "",
+      "response": "{\"taskId\":\"img_1797265348445_wtmzk58hl\",\"state\":\"SUCCESS\",\"images\":[\"https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265389069-00fc4064-image-c1d191c6.jpg\"],\"autoSaved\":true,\"creationIds\":[]}"
+    },
+    {
+      "tool": "aetherwave_upscale_image",
+      "args": {
+        "imageUrl": "https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265344741-1d71408a-image-61116c8b.png",
+        "upscaleFactor": "2x"
+      },
+      "est": 12,
+      "result": "pass",
+      "ms": 6104,
+      "credits": 4,
+      "note": "",
+      "response": "{\"taskId\":\"img_1797265392724_h1ohk75ev\",\"state\":\"SUCCESS\",\"images\":[\"https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265397306-96c70e50-image-8d7ae705.png\"],\"autoSaved\":true,\"creationIds\":[]}"
+    },
+    {
+      "tool": "aetherwave_remove_background",
+      "args": {
+        "imageUrl": "https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265344741-1d71408a-image-61116c8b.png"
+      },
+      "est": 5,
+      "result": "pass",
+      "ms": 11412,
+      "credits": 5,
+      "note": "",
+      "response": "{\"taskId\":\"bg-1797265399548-jle0ib7sv\",\"state\":\"SUCCESS\",\"images\":[\"https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265409205-9c2c14a8-image-6d3dc2ef.png\"]}"
+    },
+    {
+      "tool": "aetherwave_reframe_image",
+      "args": {
+        "imageUrl": "https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265344741-1d71408a-image-61116c8b.png",
+        "aspectRatio": "16:9"
+      },
+      "est": 12,
+      "result": "pass",
+      "ms": 24399,
+      "credits": 12,
+      "note": "",
+      "response": "{\"taskId\":\"reframe-1797265411827-nzofqeecp\",\"state\":\"SUCCESS\",\"images\":[\"https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265434124-45663603-image-3a36a97f.png\"],\"autoSaved\":true,\"creationIds\":[]}"
+    },
+    {
+      "tool": "aetherwave_generate_video",
+      "args": {
+        "prompt": "AetherWave Studio audit: a neon pink and cyan waveform over a dark studio desk, minimal, no text, slow camera push in",
+        "model": "grok-imagine-t2v",
+        "duration": 6,
+        "resolution": "480p",
+        "aspectRatio": "16:9"
+      },
+      "est": 24,
+      "result": "pass",
+      "ms": 26076,
+      "credits": 24,
+      "note": "",
+      "response": "{\"taskId\":\"task_1797265437354_yp7ad21nb\",\"state\":\"success\",\"videoUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/video/1797265459166-1b27df7f-video-f0f01ea8.mp4\",\"usedFallback\":false,\"autoSaved\":true,\"creationId\":\"7d1e512d-8185-4546-a34d-bb60ee3cbb11\"}"
+    },
+    {
+      "tool": "aetherwave_upscale_video",
+      "args": {
+        "videoUrl": "https://media.aetherwavestudio.com/users/107652780671781232089/video/1795510974240-cb1363b9-video-5c4793c4.mp4",
+        "targetResolution": "1080p"
+      },
+      "est": 14,
+      "result": "pass",
+      "ms": 20730,
+      "credits": 14,
+      "note": "",
+      "response": "{\"taskId\":\"edit_1797265465510_lojq82ste\",\"status\":\"COMPLETED\",\"videoUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/video/1797265479429-5dfb502b-video-13e40dfb.mp4\",\"autoSaved\":true,\"creationId\":\"1a91746d-a5fa-44c7-a417-28849fa0a70e\"}"
+    },
+    {
+      "tool": "aetherwave_remove_background_video",
+      "args": {
+        "videoUrl": "https://media.aetherwavestudio.com/users/107652780671781232089/video/1795510974240-cb1363b9-video-5c4793c4.mp4",
+        "bgType": "color",
+        "customColor": "#00ff00"
+      },
+      "est": 4,
+      "result": "pass (running -> get_job done)",
+      "ms": 45127,
+      "credits": 4,
+      "note": "",
+      "response": "{\"state\":\"running\",\"taskId\":\"edit_1797265487049_fe8j1nv2u\",\"kind\":\"video-edit\",\"checkWith\":\"aetherwave_get_job\",\"pollEverySeconds\":10,\"next\":\"Still rendering server-side (already submitted and billed; the result lands in the gallery either way). Poll aetherwave_get_job with taskId \\\"edit_1797265487049_fe8j1nv2u\\\" and kind \\\"video-edit\\\" every ~10 s until state is done.\",\"lastState\":\"PROCESSING\"}",
+      "followed": {
+        "polls": 5,
+        "ms": 51309,
+        "final": "{\"taskId\":\"edit_1797265487049_fe8j1nv2u\",\"kind\":\"video-edit\",\"state\":\"COMPLETED\",\"done\":true,\"failed\":false,\"videoUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/video/1797265576982-a10f12cf-bg_removed_1797265576729.mp4\",\"imageUrls\":null,\"autoSaved\":true,\"creationIds\":[\"789de9d1-7d46-4c0f-bbf6-dcfb74d41eb2\"],\"error\":null,\"raw\":{\"success\":true,\"taskId\":\"edit_1797265487049_fe8j1nv2u\",\"status\":\"COMPLETED\",\"progress\":100,\"resultUrl\":\"https://media.aetherwavestudio.com/users/1076"
+      }
+    },
+    {
+      "tool": "aetherwave_reframe_video",
+      "args": {
+        "videoUrl": "https://media.aetherwavestudio.com/users/107652780671781232089/video/1795510974240-cb1363b9-video-5c4793c4.mp4",
+        "reframeAspectRatio": "9:16"
+      },
+      "est": 34,
+      "result": "pass (running -> get_job done)",
+      "ms": 45124,
+      "credits": 34,
+      "note": "",
+      "response": "{\"state\":\"running\",\"taskId\":\"edit_1797265585716_6p36ld99u\",\"kind\":\"video-edit\",\"checkWith\":\"aetherwave_get_job\",\"pollEverySeconds\":10,\"next\":\"Still rendering server-side (already submitted and billed; the result lands in the gallery either way). Poll aetherwave_get_job with taskId \\\"edit_1797265585716_6p36ld99u\\\" and kind \\\"video-edit\\\" every ~10 s until state is done.\",\"lastState\":\"PROCESSING\"}",
+      "followed": {
+        "polls": 2,
+        "ms": 20476,
+        "final": "{\"taskId\":\"edit_1797265585716_6p36ld99u\",\"kind\":\"video-edit\",\"state\":\"COMPLETED\",\"done\":true,\"failed\":false,\"videoUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/video/1797265646685-2ed0ffdf-video-4a761088.mp4\",\"imageUrls\":null,\"autoSaved\":true,\"creationIds\":[\"e1c03ba2-b4df-43c3-a4b9-ba4bf6efdd0e\"],\"error\":null,\"raw\":{\"success\":true,\"taskId\":\"edit_1797265585716_6p36ld99u\",\"status\":\"COMPLETED\",\"progress\":100,\"resultUrl\":\"https://media.aetherwavestudio.com/users/10765278067178"
+      }
+    },
+    {
+      "tool": "aetherwave_generate_music",
+      "args": {
+        "prompt": "lo-fi hip hop, warm, short",
+        "lyrics": "Neon lights on a quiet street\nWaveforms rolling to the beat",
+        "title": "MCP Audit 0930",
+        "vocalGender": "f"
+      },
+      "est": 20,
+      "result": "pass",
+      "ms": 20155,
+      "credits": 0,
+      "note": "",
+      "response": "{\"taskId\":\"dc77716c85b97a683f9bb3984d09aa59\",\"status\":\"SUCCESS\",\"tracks\":[{\"id\":\"5a0da03e-630b-4c9c-b308-cdf50e5cc2d1\",\"title\":\"MCP Audit 0930\",\"audioUrl\":\"https://aetherwavestudio.com/api/music-media/dc77716c85b97a683f9bb3984d09aa59/5a0da03e-630b-4c9c-b308-cdf50e5cc2d1/audio?sig=55a1d8763b8ea6fde22699632d176ecc\",\"streamAudioUrl\":\"https://aetherwavestudio.com/api/music-media/dc77716c85b97a683f9bb3984d09aa59/5a0da03e-630b-4c9c-b308-cdf50e5cc2d1/stream?sig=7e5a5647d247c19d1e49da560c6bb6cf\",\"imageUrl\":\"https://aetherwavestudio.com/api/music-media/dc77716c85b97a683f9bb3984d09aa59/5a0da03e-630b-4c9c-b308-cdf50e5cc2d1/image?sig=0e708c9b901f7b10cb6ea199e7b056c5\",\"prompt\":\"Neon lights on a quiet str"
+    },
+    {
+      "tool": "aetherwave_generate_music",
+      "args": {
+        "prompt": "ambient synth pads, slow, calm",
+        "instrumental": true,
+        "title": "MCP Audit Instrumental",
+        "model": "V4_5"
+      },
+      "est": 20,
+      "result": "pass",
+      "ms": 43281,
+      "credits": 0,
+      "note": "",
+      "response": "{\"taskId\":\"55895a2af1c57edea6353486507298ca\",\"status\":\"SUCCESS\",\"tracks\":[{\"id\":\"90bbd413-c098-45d4-be67-e35f31716a26\",\"title\":\"MCP Audit Instrumental\",\"audioUrl\":\"https://aetherwavestudio.com/api/music-media/55895a2af1c57edea6353486507298ca/90bbd413-c098-45d4-be67-e35f31716a26/audio?sig=389314965daeb9bd1bc271a63114f842\",\"streamAudioUrl\":\"https://aetherwavestudio.com/api/music-media/55895a2af1c57edea6353486507298ca/90bbd413-c098-45d4-be67-e35f31716a26/stream?sig=7e27f5a61ac18933fdc9205d483f0a48\",\"imageUrl\":\"https://aetherwavestudio.com/api/music-media/55895a2af1c57edea6353486507298ca/90bbd413-c098-45d4-be67-e35f31716a26/image?sig=31506aad5f55971b94167f3544e5a4ef\",\"prompt\":\"\",\"tags\":\"ambient "
+    },
+    {
+      "tool": "aetherwave_master_audio",
+      "args": {
+        "audioUrl": "https://media.aetherwavestudio.com/users/107652780671781232089/audio/1797140461039-20adc3ab-speech-1797140461039.mp3",
+        "preset": "streaming",
+        "trackTitle": "MCP audit master"
+      },
+      "est": 20,
+      "result": "pass",
+      "ms": 6761,
+      "credits": 0,
+      "note": "",
+      "response": "{\"success\":true,\"masteredUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/audio/1797265721201-949460ec-audio-6cea8ff3.wav\",\"preset\":\"streaming\",\"trackTitle\":\"MCP audit master\",\"creditsCharged\":0,\"isFree\":true}"
+    },
+    {
+      "tool": "aetherwave_list_voices",
+      "args": {},
+      "est": 0,
+      "result": "pass",
+      "ms": 135,
+      "credits": 0,
+      "note": "",
+      "response": "{\"provider\":\"fish\",\"defaultVoice\":\"sarah\",\"voices\":[{\"voice\":\"jessica\",\"name\":\"Jessica\",\"description\":\"Playful and warm (F, 20s), American\"},{\"voice\":\"laura\",\"name\":\"Laura\",\"description\":\"Quirky and enthusiastic (F, 20s), American\"},{\"voice\":\"katie\",\"name\":\"Katie\",\"description\":\"Sweet and clear, light Chinese accent (F, 20s), American English\"},{\"voice\":\"sarah\",\"name\":\"Sarah\",\"description\":\"Reassuring and confident (F, late 20s), American\"},{\"voice\":\"liam\",\"name\":\"Liam\",\"description\":\"Energetic creator (M, 20s), American\"},{\"voice\":\"eric\",\"name\":\"Eric\",\"description\":\"Smooth and trustworthy (M, 40s), American\"},{\"voice\":\"roger\",\"name\":\"Roger\",\"description\":\"Laid-back and resonant (M, 40s), Am"
+    },
+    {
+      "tool": "aetherwave_generate_speech",
+      "args": {
+        "text": "AetherWave MCP audit, voiceover check.",
+        "voice": "eric",
+        "maxCredits": 2
+      },
+      "est": 2,
+      "result": "pass",
+      "ms": 3223,
+      "credits": 2,
+      "note": "",
+      "response": "{\"success\":true,\"audioUrl\":\"https://media.aetherwavestudio.com/users/107652780671781232089/audio/1797265726559-27951f7f-speech-1797265726559.mp3\",\"voice\":\"eric\",\"durationSec\":2.7,\"creationId\":\"3668b4d9-3ffb-4ad9-a445-1658bdd58294\",\"creditsUsed\":2,\"creditsRemaining\":4118}"
+    },
+    {
+      "tool": "aetherwave_comic_estimate",
+      "args": {
+        "pageCount": 12
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 679,
+      "credits": 0,
+      "note": "",
+      "response": "{\"account\":\"Boss-Free\",\"scriptCredits\":30,\"panelCredits\":432,\"assumedPanels\":48,\"creditsPerPanel\":9,\"totalCredits\":462,\"imageModel\":\"gpt-image-2\",\"note\":\"Upper-bound quote at 4 panels a page. Character references are extra (6 credits each).\"}"
+    },
+    {
+      "tool": "aetherwave_comic_status",
+      "args": {},
+      "est": 0,
+      "result": "pass",
+      "ms": 886,
+      "credits": 0,
+      "note": "",
+      "response": "{\"account\":\"Boss-Free\",\"total\":33,\"projects\":[{\"projectId\":\"b91bc53c-d7d4-4bd7-9d0a-c5ae05c8c632\",\"title\":\"END OF ETERNITY: Issue #381 — “Neon Sky”\",\"status\":\"complete\",\"pages\":12,\"artStyle\":\"hyper-realistic\",\"updatedAt\":\"2026-12-09T18:25:35.479Z\"},{\"projectId\":\"ad79d92e-34d1-429a-90f0-4b6adee29d21\",\"title\":\"The Great Galactic Bake-Off of Planet Butterscotch\",\"status\":\"complete\",\"pages\":21,\"artStyle\":\"pixar-3d\",\"updatedAt\":\"2026-12-09T18:21:36.119Z\"},{\"projectId\":\"b0db622f-ff71-4fb0-a49e-c12261b42592\",\"title\":\"Trinket and the Last Library\",\"status\":\"complete\",\"pages\":28,\"artStyle\":\"pixar-3d\",\"updatedAt\":\"2026-12-09T18:19:05.692Z\"},{\"projectId\":\"f4a21ddc-8497-4435-be27-94513f3cd120\",\"title\":\""
+    },
+    {
+      "tool": "aetherwave_comic_character_reference",
+      "args": {
+        "projectId": "b91bc53c-d7d4-4bd7-9d0a-c5ae05c8c632",
+        "action": "approve",
+        "characterId": "fd161da5-0eee-418e-911b-fc9bcc24f4aa",
+        "imageUrl": "https://media.aetherwavestudio.com/users/public/image/1780545757934-52eca195-public-image-1780545757934-zxoxp8.png"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 4257,
+      "credits": 0,
+      "note": "re-approves the already approved image (free, idempotent)",
+      "response": "{\"account\":\"Boss-Free\",\"approved\":true,\"characterId\":\"fd161da5-0eee-418e-911b-fc9bcc24f4aa\",\"characterName\":\"Crow\",\"referenceImageUrl\":\"https://media.aetherwavestudio.com/users/public/image/1780545757934-52eca195-public-image-1780545757934-zxoxp8.png\"}"
+    },
+    {
+      "tool": "aetherwave_comic_write_script",
+      "args": {
+        "projectId": "b91bc53c-d7d4-4bd7-9d0a-c5ae05c8c632"
+      },
+      "est": 0,
+      "result": "pass (refused as designed: This project already has 30 panels (30 drawn). Writing a new script deletes all of them. Pass replaceExisting: true only)",
+      "ms": 724,
+      "credits": 0,
+      "note": "expected: refused, the book already has panels",
+      "response": "{\"refused\":true,\"message\":\"This project already has 30 panels (30 drawn). Writing a new script deletes all of them. Pass replaceExisting: true only if that is intended.\"}"
+    },
+    {
+      "tool": "aetherwave_comic_draw",
+      "args": {
+        "projectId": "b91bc53c-d7d4-4bd7-9d0a-c5ae05c8c632"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 2020,
+      "credits": 0,
+      "note": "expected: nothing to draw on a finished book",
+      "response": "{\"account\":\"Boss-Free\",\"started\":false,\"message\":\"Every panel is already drawn. Call aetherwave_comic_assemble.\"}"
+    },
+    {
+      "tool": "aetherwave_comic_assemble",
+      "args": {
+        "projectId": "b91bc53c-d7d4-4bd7-9d0a-c5ae05c8c632"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 1444,
+      "credits": 0,
+      "note": "re-assembles the finished demo book (free)",
+      "response": "{\"account\":\"Boss-Free\",\"started\":true,\"pages\":12,\"message\":\"Assembling 12 pages\",\"nextStep\":\"Check aetherwave_comic_status in about a minute; projectStatus becomes 'complete'.\"}"
+    },
+    {
+      "tool": "aetherwave_comic_redraw_panel",
+      "args": {},
+      "est": 0,
+      "result": "not run (9 cr and it permanently replaces a panel of a finished book)",
+      "ms": 0,
+      "credits": 0,
+      "note": ""
+    },
+    {
+      "tool": "aetherwave_comic_export",
+      "args": {
+        "projectId": "b91bc53c-d7d4-4bd7-9d0a-c5ae05c8c632",
+        "format": "cbz"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 19151,
+      "credits": 0,
+      "note": "",
+      "response": "{\"account\":\"Boss-Free\",\"exportId\":\"b81b635e-092e-415d-8804-f217dac8e697\",\"format\":\"cbz\",\"status\":\"complete\",\"url\":\"https://media.aetherwavestudio.com/tmp/uploads/107652780671781232089/gn-export-b81b635e-092e-415d-8804-f217dac8e697-END-OF-ETERNITY-Issue-381-Neon-Sky.cbz\",\"megabytes\":140.4,\"note\":\"The link expires after about a day. Download or re-host it.\"}"
+    },
+    {
+      "tool": "aetherwave_comic_create",
+      "args": {
+        "title": "MCP audit throwaway",
+        "premise": "A studio robot audits its own tools and finds one that lies.",
+        "genre": "sci-fi",
+        "artStyle": "webtoon",
+        "pageCount": 4,
+        "characters": [
+          {
+            "name": "Auditor",
+            "role": "protagonist",
+            "visualDescription": "a small chrome robot with a clipboard and one glowing cyan eye"
+          }
+        ]
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 1270,
+      "credits": 0,
+      "note": "leaves a draft project on the account; delete from the Graphic Novel Studio",
+      "response": "{\"account\":\"Boss-Free\",\"projectId\":\"b070cb78-dc1e-49fe-8e87-ae93ce9eb42e\",\"status\":\"draft\",\"characters\":[{\"characterId\":\"a3b9f62f-3254-40f3-8dff-6a23c4a07963\",\"name\":\"Auditor\",\"role\":\"protagonist\"}],\"estimate\":{\"scriptCredits\":14,\"panelCredits\":144,\"totalCredits\":158,\"note\":\"Upper bound at 4 panels a page; references are 6 credits each on top.\"},\"nextStep\":\"Call aetherwave_comic_character_reference with action 'generate' for each character, then 'approve' the one you want.\"}"
+    },
+    {
+      "tool": "aetherwave_merch_garments",
+      "args": {},
+      "est": 0,
+      "result": "pass",
+      "ms": 1256,
+      "credits": 0,
+      "note": "",
+      "response": "{\"garments\":[{\"id\":71,\"label\":\"Staple Tee\",\"model\":\"Bella+Canvas 3001\"},{\"id\":586,\"label\":\"Heavyweight Garment-Dyed Tee\",\"model\":\"Comfort Colors 1717\"},{\"id\":438,\"label\":\"Classic Tee\",\"model\":\"Gildan 5000\"},{\"id\":360,\"label\":\"Women's Relaxed Tee\",\"model\":\"Bella+Canvas 6400\"},{\"id\":248,\"label\":\"Staple Tank\",\"model\":\"Bella+Canvas 3480\"},{\"id\":907,\"label\":\"Garment-Dyed Tank\",\"model\":\"Comfort Colors 9360\"},{\"id\":146,\"label\":\"Heavy Blend Hoodie\",\"model\":\"Gildan 18500\"},{\"id\":380,\"label\":\"Premium Hoodie\",\"model\":\"Cotton Heritage M2580\"}],\"note\":\"Any Printful catalog product id also works with GET /api/merch/garments/:id\"}"
+    },
+    {
+      "tool": "aetherwave_merch_prepare_design",
+      "args": {
+        "image": "https://media.aetherwavestudio.com/users/107652780671781232089/image/1797265344741-1d71408a-image-61116c8b.png",
+        "knockout": false
+      },
+      "est": 1,
+      "result": "pass",
+      "ms": 1993,
+      "credits": 1,
+      "note": "",
+      "response": "{\"designUrl\":\"https://media.aetherwavestudio.com/merch/107652780671781232089/1797265774709-101e2c/design.png\",\"width\":1024,\"height\":1024,\"hadTransparency\":false,\"knockout\":false,\"tolerance\":24,\"creditsCharged\":1,\"note\":\"This image had a solid background, which prints as a box. Run again with knockout=true unless that is intended.\",\"next\":\"aetherwave_merch_mockup with this designUrl\"}"
+    },
+    {
+      "tool": "aetherwave_merch_mockup",
+      "args": {
+        "designUrl": "https://media.aetherwavestudio.com/merch/107652780671781232089/1797265774709-101e2c/design.png",
+        "garmentId": 71,
+        "color": "Black",
+        "placement": "front",
+        "widthIn": 8
+      },
+      "est": 3,
+      "result": "pass",
+      "ms": 14296,
+      "credits": 3,
+      "note": "",
+      "response": "{\"status\":\"completed\",\"garment\":\"Unisex Staple T-Shirt | Bella + Canvas 3001\",\"color\":\"Black\",\"placement\":\"front\",\"printArea\":{\"widthIn\":12,\"heightIn\":16,\"dpi\":150},\"printfileUrl\":\"https://media.aetherwavestudio.com/merch/107652780671781232089/1797265774709-101e2c/printfile-front-1800x2400-1797265779199.png\",\"mockups\":[{\"title\":\"front\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/bf5ca4ced739821ff60c75aece2c5087/unisex-staple-t-shirt-black-front-6b20197827a87.jpg\"},{\"title\":\"Front\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/2f3c57520429c77a3f2cc00fd0fcc048/unisex-staple-t-shirt-black-front-6b201978283a1.jpg\"},{\"title\":\"Back\",\"url\":\"https://printful-uploa"
+    },
+    {
+      "tool": "aetherwave_merch_mockup",
+      "args": {
+        "designUrl": "https://media.aetherwavestudio.com/merch/107652780671781232089/1797265774709-101e2c/design.png",
+        "garmentId": 71,
+        "color": "Black",
+        "placement": "front",
+        "widthIn": 8,
+        "async": true
+      },
+      "est": 3,
+      "result": "pass",
+      "ms": 1766,
+      "credits": 3,
+      "note": "async:true",
+      "response": "{\"state\":\"running\",\"taskId\":\"gt-1030766378\",\"kind\":\"merch-mockup\",\"checkWith\":\"aetherwave_get_job\",\"pollEverySeconds\":10,\"next\":\"Still rendering server-side (already submitted and billed; the result lands in the gallery either way). Poll aetherwave_get_job with taskId \\\"gt-1030766378\\\" and kind \\\"merch-mockup\\\" every ~10 s until state is done.\",\"garment\":\"Unisex Staple T-Shirt | Bella + Canvas 3001\",\"color\":\"Black\",\"placement\":\"front\",\"printArea\":{\"widthIn\":12,\"heightIn\":16,\"dpi\":150},\"printfileUrl\":\"https://media.aetherwavestudio.com/merch/107652780671781232089/1797265774709-101e2c/printfile-front-1800x2400-1797265792168.png\",\"creditsCharged\":3}"
+    },
+    {
+      "tool": "aetherwave_merch_mockup_status",
+      "args": {
+        "taskKey": "gt-1030766378"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 9974,
+      "credits": 0,
+      "note": "",
+      "response": "{\"status\":\"completed\",\"error\":null,\"mockups\":[{\"title\":\"front\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/1eddeb0326a87c9d67faccb738db2c26/unisex-staple-t-shirt-black-front-6b201985f213d.jpg\"},{\"title\":\"Front\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/a60ee3dfafa14f0baef415405b47281a/unisex-staple-t-shirt-black-front-6b201985f2e48.jpg\"},{\"title\":\"Back\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/56abadc80db772c93432c61e372a46bb/unisex-staple-t-shirt-black-back-6b201985f32c9.jpg\"},{\"title\":\"Back\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/1f2fefe742e9f485c10b8f3bd99d91bd/unisex-staple-t-shirt-black-back-6b201985f3"
+    },
+    {
+      "tool": "aetherwave_get_job",
+      "args": {
+        "taskId": "gt-1030766378",
+        "kind": "merch-mockup"
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 415,
+      "credits": 0,
+      "note": "merch-mockup kind",
+      "response": "{\"taskId\":\"gt-1030766378\",\"kind\":\"merch-mockup\",\"state\":\"completed\",\"done\":true,\"failed\":false,\"videoUrl\":null,\"imageUrls\":null,\"mockups\":[{\"title\":\"front\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/1eddeb0326a87c9d67faccb738db2c26/unisex-staple-t-shirt-black-front-6b201985f213d.jpg\"},{\"title\":\"Front\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/a60ee3dfafa14f0baef415405b47281a/unisex-staple-t-shirt-black-front-6b201985f2e48.jpg\"},{\"title\":\"Back\",\"url\":\"https://printful-upload.s3-accelerate.amazonaws.com/tmp/56abadc80db772c93432c61e372a46bb/unisex-staple-t-shirt-black-back-6b201985f32c9.jpg\"},{\"title\":\"Back\",\"url\":\"https://printful-upload.s3-accelerate.a"
+    },
+    {
+      "tool": "aetherwave_printful_list_products",
+      "args": {
+        "limit": 3
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 454,
+      "credits": 0,
+      "note": "",
+      "response": "[{\"id\":506455853,\"name\":\"New Year, New Sound 2027 Mug\",\"variants\":1,\"synced\":1,\"thumbnail\":\"https://media.aetherwavestudio.com/shop/new-year-2027/listing-mug.png\"},{\"id\":506455852,\"name\":\"New Year, New Sound 2027 Tee\",\"variants\":5,\"synced\":5,\"thumbnail\":\"https://media.aetherwavestudio.com/shop/new-year-2027/listing-tee.png\"},{\"id\":504977454,\"name\":\"AetherWave Logo Patch\",\"variants\":1,\"synced\":1,\"thumbnail\":\"https://media.aetherwavestudio.com/shop/aw-logo/listing-patch.png\"}]"
+    },
+    {
+      "tool": "aetherwave_printful_create_product",
+      "args": {
+        "name": "MCP AUDIT 2026-12-14 (delete me)",
+        "garmentId": 71,
+        "color": "Black",
+        "placement": "front",
+        "printfileUrl": "https://media.aetherwavestudio.com/merch/107652780671781232089/1797265774709-101e2c/printfile-front-1800x2400-1797265779199.png",
+        "retailPrice": 29.99,
+        "sizes": [
+          "M"
+        ]
+      },
+      "est": 0,
+      "result": "pass",
+      "ms": 530,
+      "credits": 0,
+      "note": "created then deleted again via Printful API in the same run; DELETE -> 200",
+      "response": "{\"created\":true,\"printfulProductId\":508623726,\"name\":\"MCP AUDIT 2026-12-14 (delete me)\",\"sizes\":[\"M\"],\"retailPrice\":\"29.99\",\"note\":\"Check Printful's cost for this garment, plus shipping and any tax, against your retail price before promoting it.\"}"
+    },
+    {
+      "tool": "aetherwave_shop_create_listing",
+      "args": {},
+      "est": 0,
+      "result": "not run (creates a real product in AetherWave's Printful store and a /shop listing; not reversible from the tool)",
+      "ms": 0,
+      "credits": 0,
+      "note": ""
+    }
+  ]
+}
