@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { musicRequestBody, sunoStyleLimit } from "../dist/music-body.js";
+import { musicRequestBody, musicStyleLimit } from "../dist/music-body.js";
 
 test("a titled instrumental goes custom with the description as style", () => {
   assert.deepEqual(
@@ -23,7 +23,7 @@ test("a titled instrumental keeps tuning fields, including a deliberate zero, bu
 });
 
 test("an instrumental whose description exceeds the model style cap stays simple", () => {
-  const prompt = "x".repeat(sunoStyleLimit("V4") + 1);
+  const prompt = "x".repeat(musicStyleLimit("V4") + 1);
   const body = musicRequestBody({ prompt, instrumental: true, title: "T", model: "V4" });
   assert.equal(body.customMode, false);
   assert.equal("title" in body, false);

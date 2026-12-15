@@ -8,7 +8,7 @@ Model Context Protocol server for [AetherWave Studio](https://aetherwavestudio.c
 
 One install. One token. Thirty-five default tools covering:
 
-- **Music** - Suno V3.5 / V4 / V4.5 / V5 / V5.5 / V6
+- **Music** - AetherWave Music: V6 Newest, V5.5 Tailored, V5 Expressive, V4.5 Long, V4 Classic, V3.5 Original
 - **Image gen** - Grok Imagine, GPT Image 2, Seedream V4, Wan 2.7, Nano Banana 2, Flux 2, Qwen Image, Z-Image Turbo
 - **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5
 - **Image utility** - 2x / 4x upscale, Recraft background removal (with automatic BiRefNet v2 failover), Reframe (outpaints to a new aspect ratio)
@@ -109,7 +109,7 @@ AETHERWAVE_API_KEY=aw_live_... npx -y @aetherwave-studio/mcp
 | `aetherwave_list_master_presets` | Enumerate the 12 mastering presets with target LUFS, tags, descriptions |
 | `aetherwave_generate_image` | T2I or I2I across 8+ models. Default `grok-imagine-t2i` (6 cr, 2 outputs) |
 | `aetherwave_generate_video` | T2V or I2V across 7+ model families. Native audio, reference-image identity lock, async submit |
-| `aetherwave_generate_music` | Suno V6 by default. Two tracks per submission, lyrics + instrumental |
+| `aetherwave_generate_music` | AetherWave Music, V6 Newest by default. Two tracks per submission, lyrics + instrumental |
 | `aetherwave_edit_image` | I2I editing. Default `grok-imagine-i2i` (10 cr, one image) |
 | `aetherwave_upscale_image` | 2x or 4x upscale, 4 cr |
 | `aetherwave_reframe_image` | Reframe to a new aspect ratio (outpaints edges, 12 cr flat) |
@@ -414,15 +414,15 @@ T2V or I2V. Submits, polls for up to ~45 s, and returns the URL if the render fi
 
 ### `aetherwave_generate_music`
 
-Suno music generation. Two tracks per submission.
+Music generation with AetherWave Music. Two tracks per submission.
 
 | Param | Type | Required | Default | Notes |
 |-------|------|----------|---------|-------|
 | `prompt` | string | yes | - | Style/mood/topic description |
 | `instrumental` | boolean | no | `false` | If true, no vocals |
-| `model` | enum | no | `V6` | `V3_5`, `V4`, `V4_5`, `V5`, `V5_5`, `V6` |
+| `model` | enum | no | `V6` | `V6` Newest, `V5_5` Tailored, `V5` Expressive, `V4_5` Long, `V4` Classic, `V3_5` Original. All 20 credits |
 | `title` | string | no | - | Optional title for the tracks |
-| `lyrics` | string | no | - | Custom lyrics, omit to let Suno write them |
+| `lyrics` | string | no | - | Custom lyrics, omit to let the engine write them |
 
 **Returns:** `{ taskId, status, tracks }`
 
@@ -816,6 +816,8 @@ Not exposed via MCP. Soul Forge remains a consumer feature on the web at https:/
 
 This package follows semver. Tools that change behavior in a breaking way will bump the major version. New tools and additive parameters bump the minor version. Bug fixes bump the patch version.
 
+**0.5.8**: the music tool speaks as AetherWave Music. `aetherwave_generate_music` is titled "Generate music", and its model choice reads V6 Newest (default), V5_5 Tailored, V5 Expressive, V4_5 Long, V4 Classic, V3_5 Original; the model values and the 20-credit price are unchanged. The supplier guard on model lists and job results now covers music engine names too. 35 default tools, unchanged.
+
 **0.5.7**: no supplier names in what the tools show. `list_image_models` and `list_video_models` drop the routing fields and supplier text from the platform's model lists (model ids, prices and capabilities unchanged); `get_job`'s `raw` gets the same guard; `generate_video` returns `usedFallback` (true or false) in place of `fallbackProvider` and no longer returns the upstream task id; `upscale_video` names its engines `standard` and `extended` (the 0.5.6 values are still accepted). 35 default tools, unchanged.
 
 **0.5.6**: `aetherwave_reframe_video` is back, on Luma Ray 3.2 (platform #2168): 540p, clips up to 10 seconds, 17 credits per started second of source, charged only on delivery; a longer clip or an unsupported ratio is refused up front with 0 credits. 35 default tools, unchanged.
@@ -826,9 +828,9 @@ This package follows semver. Tools that change behavior in a breaking way will b
 
 **0.5.3**: `aetherwave_generate_speech` waits 49 s (the platform's voice provider times out at 45 s, so a refunded call no longer reads as still running), and a failure says whether the credits were refunded (`state: "failed"`, `refunded`), or `state: "unknown"` when the connection dropped mid-call.
 
-**0.5.2**: `aetherwave_generate_music` adds Suno `V6` and makes it the default (the website default too). Same 20 credits as every other version.
+**0.5.2**: `aetherwave_generate_music` adds `V6` and makes it the default (the website default too). Same 20 credits as every other version.
 
-**0.5.1**: `aetherwave_generate_music` sends `title` on an instrumental (it was dropped, and Suno named the track itself), and a lyric request without a title no longer fails with "Title and Style are required in Custom Mode" (the title defaults to the start of the description).
+**0.5.1**: `aetherwave_generate_music` sends `title` on an instrumental (it was dropped, and the engine named the track itself), and a lyric request without a title no longer fails with "Title and Style are required in Custom Mode" (the title defaults to the start of the description).
 
 **0.5.0**: `aetherwave_generate_speech` and `aetherwave_list_voices`, voiceover on Fish Audio (9 voices, 5 credits per 1,000 characters). 35 default tools.
 
