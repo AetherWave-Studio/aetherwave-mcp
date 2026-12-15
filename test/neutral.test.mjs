@@ -89,3 +89,9 @@ test("what ships (dist, README) names no supplier outside the guard itself", asy
   }
   assert.deepEqual(hits, []);
 });
+
+test("row 379: music engine names are cut from names and notes", () => {
+  const out = neutralModelList({ models: { V6: { name: "Suno V6", note: "served by Suno", credits: 20 }, h: { name: "MiniMax Hailuo 2.3" } } });
+  assert.deepEqual(out.models, { V6: { name: "V6", credits: 20 }, h: { name: "Hailuo 2.3" } });
+  for (const w of ["Suno", "Treblo", "Mureka", "MiniMax", "Stable Audio", "Mozart"]) assert.ok(SUPPLIER_TEXT.test(w), w);
+});

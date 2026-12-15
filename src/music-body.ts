@@ -20,7 +20,7 @@
  *     title got that 400).
  *   - instrumental with a title, no lyrics: custom mode with no prompt, the
  *     description as style. Simple mode has no title field, so through 0.5.0
- *     Suno named every instrumental itself and the caller's title was dropped
+ *     the engine named every instrumental itself and the caller's title was dropped
  *     (VoxBot asked for "Neon Rain", both takes came back "Midnight Circuit",
  *     2026-11-02; same fix as platform #1204). Custom mode caps style per model,
  *     so a description over the cap stays simple and the title is not sent.
@@ -44,12 +44,12 @@ export interface MusicArgs {
 }
 
 /**
- * The longest `style` Suno takes in custom mode for a model (mirrors the
- * platform's sunoStyleLimit in server/chat-llm-actions.ts).
- * @param model Suno model id, e.g. "V6"
+ * The longest `style` the music engine takes in custom mode for a model
+ * (mirrors the platform's style limit in server/chat-llm-actions.ts).
+ * @param model music model id, e.g. "V6"
  * @returns the character cap
  */
-export function sunoStyleLimit(model: string): number {
+export function musicStyleLimit(model: string): number {
   return model === "V3_5" || model === "V4" ? 200 : 1000;
 }
 
@@ -90,7 +90,7 @@ export function musicRequestBody(args: MusicArgs): Record<string, unknown> {
     };
   }
 
-  if (instrumental && title && args.prompt.length <= sunoStyleLimit(model)) {
+  if (instrumental && title && args.prompt.length <= musicStyleLimit(model)) {
     return {
       customMode: true,
       style: args.prompt,                      // no lyrics to sing, so no prompt

@@ -54,8 +54,8 @@ const SUPPLIER_FIELDS = new Set([
   "muleRouterModel",
 ]);
 
-/** Supplier names as they appear in text. Word-bounded so "fall", "atlas-..." ids and "Kiev" are safe where it matters. */
-export const SUPPLIER_TEXT = /\b(?:kie(?:\.ai)?|fal(?:\.ai|-ai)?|atlas ?cloud|atlas|byteplus|mule ?router)\b/i;
+/** Supplier names as they appear in text (music engines added for row 379, 2026-12-14). Word-bounded so "fall", "atlas-..." ids and "Kiev" are safe where it matters. */
+export const SUPPLIER_TEXT = /\b(?:kie(?:\.ai)?|fal(?:\.ai|-ai)?|atlas ?cloud|atlas|byteplus|mule ?router|suno|treblo|mureka|minimax|stable ?audio|mozart)\b/i;
 
 /** Descriptive text fields that are dropped outright when they name a supplier (they read wrong once cut). */
 const NOTE_FIELDS = new Set(["modelNote", "fallbackPriceNote", "priceNote", "note", "notes"]);
