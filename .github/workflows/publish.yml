@@ -1,0 +1,62 @@
+# Publishes @aetherwave-studio/mcp to npm when a version tag (v1.2.3) is pushed.
+# Auth is npm trusted publishing (OIDC): no token or one-time code is stored anywhere.
+# One-time setup on npmjs.com: package Settings > Trusted Publisher > GitHub Actions,
+# organization AetherWave-Studio, repository aetherwave-mcp, workflow publish.yml.
+name: Publish to npm
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      # Trusted publishing needs npm 11.5.1 or newer.
+      - run: npm install -g npm@latest
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Tag matches package.json
+        if: github.ref_type == 'tag'
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          if [ "$PKG" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json $PKG"; exit 1
+          fi
+
+      - name: Skip if this version is already on npm
+        id: check
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          if npm view "@aetherwave-studio/mcp@$V" version >/dev/null 2>&1; then
+            echo "Version $V is already on npm; nothing to publish."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.skip != 'true'
+        run: npm publish --access public
+
+      - if: steps.check.outputs.skip != 'true'
+        name: Confirm npm has it
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          for i in 1 2 3 4 5 6; do
+            [ "$(npm view @aetherwave-studio/mcp version)" = "$V" ] && { echo "npm now serves $V"; exit 0; }
+            sleep 10
+          done
+          echo "npm does not show $V yet"; exit 1

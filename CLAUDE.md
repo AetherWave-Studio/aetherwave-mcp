@@ -23,7 +23,7 @@
 - Platform docs PRs #725 and #727 (tool count 31) were held for 0.3.0 and are unblocked once it is published.
 
 ## Rules (binding)
-- No publish, no tag, no remote redeploy without Andrew's explicit go in the terminal or quoted in Discord by fable-coo. Prepare everything up to the publish command and ask.
+- Releases are automated (Andrew 2026-12-16: "automate it ... so we don't have to worry about it anymore"). A verified, merged release is published by pushing its tag: `git tag vX.Y.Z && git push origin vX.Y.Z` runs .github/workflows/publish.yml (tests, tag = package.json version, npm trusted publishing, no OTP). The remote host redeploys on every merge to master. No need to ask Andrew per release; batch small text changes so npm does not churn daily. Still ask first for anything on the money list (prices, credits) or a breaking major version.
 - Every PR carries verification numbers in the commit message naming the environment (tests N/N, build 0 errors, audit pass/fail counts and credits spent).
 - 0 em or en dashes in README, tool descriptions and anything a user or model reads; hyphens only.
 - Secrets: read from `.env` files inside scripts; never print, never inline, never commit.
