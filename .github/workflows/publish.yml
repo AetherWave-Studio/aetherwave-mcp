@@ -1,5 +1,6 @@
 # Publishes @aetherwave-studio/mcp to npm when a version tag (v1.2.3) is pushed.
 # Auth is npm trusted publishing (OIDC): no token or one-time code is stored anywhere.
+# No --access flag: the package is already public and an OIDC publish may not change access.
 # One-time setup on npmjs.com: package Settings > Trusted Publisher > GitHub Actions,
 # organization AetherWave-Studio, repository aetherwave-mcp, workflow publish.yml.
 name: Publish to npm
@@ -49,7 +50,7 @@ jobs:
           fi
 
       - if: steps.check.outputs.skip != 'true'
-        run: npm publish --access public
+        run: npm publish --loglevel verbose
 
       - if: steps.check.outputs.skip != 'true'
         name: Confirm npm has it
