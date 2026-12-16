@@ -56,8 +56,8 @@ jobs:
         name: Confirm npm has it
         run: |
           V="$(node -p "require('./package.json').version")"
-          for i in 1 2 3 4 5 6; do
-            [ "$(npm view @aetherwave-studio/mcp version)" = "$V" ] && { echo "npm now serves $V"; exit 0; }
+          for i in $(seq 1 30); do
+            [ "$(npm view @aetherwave-studio/mcp version --prefer-online)" = "$V" ] && { echo "npm now serves $V"; exit 0; }
             sleep 10
           done
           echo "npm does not show $V yet"; exit 1
