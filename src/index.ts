@@ -1203,7 +1203,7 @@ Ask the user only when:
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       title: "Generate music",
       description:
-        "Generates AI music with AetherWave Music. Returns two tracks per submission. Default model is V6 (newest, best quality, the same default as the website). For instrumental output set `instrumental: true`. Music gen typically takes 30-90s - this tool polls with up to a 6-minute budget. A `title` is honoured with lyrics, and on an instrumental whose description fits the model style cap (200 chars on V3_5/V4, 1000 otherwise); a vocal song without lyrics is named by the engine. Transient `GENERATE_AUDIO_FAILED` errors are common; retry once before degrading the model version." + RETURNS_NOTE,
+        "Generates AI music with AetherWave Audio. Returns two tracks per submission. Default model is V6 (newest, best quality, the same default as the website). For instrumental output set `instrumental: true`. Music gen typically takes 30-90s - this tool polls with up to a 6-minute budget. A `title` is honoured with lyrics, and on an instrumental whose description fits the model style cap (200 chars on V3_5/V4, 1000 otherwise); a vocal song without lyrics is named by the engine. Transient `GENERATE_AUDIO_FAILED` errors are common; retry once before degrading the model version." + RETURNS_NOTE,
       inputSchema: {
         prompt: z
           .string()
@@ -1217,7 +1217,7 @@ Ask the user only when:
         model: z
           .enum(["V3_5", "V4", "V4_5", "V5", "V5_5", "V6"])
           .optional()
-          .describe("AetherWave Music version: V6 Newest (default), V5_5 Tailored, V5 Expressive, V4_5 Long, V4 Classic, V3_5 Original. All cost the same 20 credits."),
+          .describe("AetherWave Audio version: V6 Newest (default), V5_5 Tailored, V5 Expressive, V4_5 Long, V4 Classic, V3_5 Original. All cost the same 20 credits."),
         title: z
           .string()
           .optional()
