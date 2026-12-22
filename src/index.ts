@@ -453,13 +453,13 @@ When the user names one of their characters ("put Amy in this T-shirt", "Cade El
 
 Default: \`grok-imagine-t2i\` (6 cr, 2 outputs per call, fast, general purpose).
 
-**Strong recommendation: when a single high-quality output is what's wanted** (most agent / one-shot workflows), prefer \`gpt-image-2-t2i\` (9 cr @ 1K / higher @ 2K, single deterministic image, best general quality across realism, illustration, typography, and composition; supports up to 2K resolution and most aspect ratios including auto). This is the front-runner for serious creative output where you don't need to pick from 6 variations.
+**Strong recommendation: when a single high-quality output is what's wanted** (most agent / one-shot workflows), prefer \`gpt-image-2-t2i\` (9 cr @ 1K / 14 cr @ 2K, single deterministic image, best general quality across realism, illustration, typography, and composition; supports up to 2K resolution and most aspect ratios including auto). This is the front-runner for serious creative output where you don't need to pick from 6 variations.
 
 Pick a different model when the prompt has these signals:
 
 - "single best result" / "one image" / production / no time to pick from variations -> \`gpt-image-2-t2i\` (9 cr, 1 output, top general quality)
 - "photoreal" / "photo of" / "realistic"     -> \`gpt-image-2-t2i\` (9 cr, best general realism), \`nano-banana-2\` (8 cr @ 1K), or \`z-image-turbo\` (2 cr, fastest)
-- "highest quality" / "premium" / no budget  -> \`gpt-image-2-t2i\` at 2K (12 cr), or \`grok-imagine-quality-t2i\` (14 cr)
+- "highest quality" / "premium" / no budget  -> \`gpt-image-2-t2i\` at 2K (14 cr), or \`grok-imagine-quality-t2i\` (14 cr)
 - Text inside the image (signs, posters, typography) -> \`gpt-image-2-t2i\` (strongest lettering of the live models)
 - Album art / cover art                      -> \`gpt-image-2-t2i\` for one strong image; \`grok-imagine-t2i\` for 2 variations to choose from; \`seedream-v4-t2i\` if 4K wanted
 - Logo or design with embedded text          -> \`gpt-image-2-t2i\`
