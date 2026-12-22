@@ -61,3 +61,38 @@ jobs:
             sleep 10
           done
           echo "npm does not show $V yet"; exit 1
+
+  # The official MCP registry (registry.modelcontextprotocol.io) gets the same version, by
+  # GitHub OIDC: the io.github.AetherWave-Studio namespace matches this repo's organization,
+  # so no device login and no stored token. Runs after npm has the version (the registry
+  # checks the npm package's mcpName). Skips when the registry already lists this version,
+  # so a workflow_dispatch on master backfills a release whose registry step was missed.
+  registry:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip if the registry already lists this version
+        id: check
+        run: |
+          V="$(node -p "require('./server.json').version")"
+          P="$(node -p "require('./package.json').version")"
+          if [ "$V" != "$P" ]; then echo "server.json $V does not match package.json $P"; exit 1; fi
+          N="$(node -p "require('./server.json').name")"
+          if curl -fsS "https://registry.modelcontextprotocol.io/v0/servers?search=$N&version=$V" | grep -Eq "\"version\": ?\"$V\""; then
+            echo "Registry already lists $N $V."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.skip != 'true'
+        name: Install mcp-publisher 1.8.23
+        run: |
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.23/mcp-publisher_linux_amd64.tar.gz | tar xz mcp-publisher
+          ./mcp-publisher --version
+
+      - if: steps.check.outputs.skip != 'true'
+        run: ./mcp-publisher login github-oidc
+
+      - if: steps.check.outputs.skip != 'true'
+        run: ./mcp-publisher publish
