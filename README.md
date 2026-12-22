@@ -329,7 +329,7 @@ T2I or I2I. Submits, polls, returns final URLs.
 | `negative_prompt` | string | no | - | Supported by some models |
 | `seed` | int | no | - | Deterministic generation, supported by some |
 
-**Selection signals (built into the tool description):** single best image → `gpt-image-2-t2i` (9 cr at 1K, 12 at 2K). Photoreal → `gpt-image-2-t2i` or `nano-banana-2`. Text-in-image → `gpt-image-2-t2i`. NSFW → `wan-2.5-spicy-t2i`. Premium → `grok-imagine-quality-t2i` (14 cr). Cheapest → `z-image-turbo` (2 cr).
+**Selection signals (built into the tool description):** single best image → `gpt-image-2-t2i` (9 cr at 1K, 14 at 2K). Photoreal → `gpt-image-2-t2i` or `nano-banana-2`. Text-in-image → `gpt-image-2-t2i`. NSFW → `wan-2.5-spicy-t2i`. Premium → `grok-imagine-quality-t2i` (14 cr). Cheapest → `z-image-turbo` (2 cr).
 
 **Returns:** `{ taskId, state, images, autoSaved, creationIds }`
 
