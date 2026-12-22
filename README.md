@@ -12,7 +12,7 @@ One install. One token. Thirty-five default tools covering:
 - **Image gen** - Grok Imagine, GPT Image 2, Seedream V4, Wan 2.7, Nano Banana 2, Flux 2, Qwen Image, Z-Image Turbo
 - **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5
 - **Image utility** - 2x / 4x upscale, Recraft background removal (with automatic BiRefNet v2 failover), Reframe (outpaints to a new aspect ratio)
-- **Video** - Grok Imagine 1.5, Seedance 2.0 / 2.5, Hailuo 2.3, Kling 2.6 to 4.0, VEO 3.1, Wan 2.7, Happy Horse
+- **Video** - Grok Imagine 1.5, Seedance 2.0 / 2.5 / 2.6, Hailuo 2.3, Kling 2.6 to 4.0, VEO 3.1, Wan 2.7, Happy Horse
 - **Video utility** - video upscaler (1080p to 8K), rembg u2netp background removal, Luma Ray 3.2 reframe
 - **Audio mastering** - 12 genre/style presets via the AetherWave Python service
 - **Voiceover** - text to speech in 9 voices on Fish Audio, 5 credits per 1,000 characters
@@ -395,7 +395,7 @@ T2V or I2V. Submits, polls for up to ~45 s, and returns the URL if the render fi
 | `character` | string | no | - | Name or handle of one of your UGC characters. Attaches their reference pack as `referenceImages` and their identity text. Not with `imageUrl` |
 | `model` | string | no | `grok-imagine-1-5-preview` | Model ID (Grok Imagine 1.5; the retired `grok-imagine-t2v` / `-i2v` ids still run on it). Use `list_video_models` |
 | `duration` | int (2-30) | no | model default | Seconds. Grok accepts 6-15 |
-| `resolution` | enum | no | model default | `480p`, `720p`, `1080p`, `2K` |
+| `resolution` | enum | no | model default | `480p`, `720p`, `1080p`, `2K`, `4K` (Seedance 2.6) |
 | `aspectRatio` | string | no | model default | e.g. `16:9`, `9:16`, `1:1` |
 | `imageUrl` | string | no | - | Required for I2V models |
 | `endImageUrl` | string | no | - | Some I2V models support first+last frame |
@@ -765,7 +765,7 @@ Typical costs:
 - **Image gen** - 2 cr (Z-Image Turbo) to 34 cr (premium models at 4K); default 6 cr for 2 images
 - **Image edit** - 6 cr to 34 cr; default 10 cr (Grok Imagine I2I)
 - **Image utility** - 4 cr (2x or 4x upscale), 5 cr (background removal), 12 cr (reframe, flat)
-- **Video** - 4 cr/sec (Grok Imagine at 480p) up to 143 cr/sec (Seedance 2 at 1080p); VEO 3.1 is a fixed 42 / 84 / 350 cr per 8 s clip
+- **Video** - 4 cr/sec (Grok Imagine at 480p) up to 334 cr/sec (Seedance 2.6 at 4K); VEO 3.1 is a fixed 42 / 84 / 350 cr per 8 s clip
 - **Music** - 20 cr per generation (2 tracks)
 - **Mastering** - 20 cr/track (free on Artist / Producer / Mogul / Ultimate)
 - **Voiceover** - 5 cr per 1,000 characters, minimum 2
@@ -815,6 +815,8 @@ Not exposed via MCP. Soul Forge remains a consumer feature on the web at https:/
 ## Versioning
 
 This package follows semver. Tools that change behavior in a breaking way will bump the major version. New tools and additive parameters bump the minor version. Bug fixes bump the patch version.
+
+**0.6.0**: Seedance 2.6 and 2.6 Flash (`seedance-2-6-t2v`, `seedance-2-6-i2v`, `seedance-2-6-flash-t2v`, `seedance-2-6-flash-i2v`), open to members on the platform since 2026-12-22. `aetherwave_generate_video` takes `resolution: "4K"` for Seedance 2.6, and its text gives the prices (credits a second, sound included: 2.6 at 84 / 210 / 334 for 720p / 1080p / 4K, Flash at 35 / 71 for 720p / 1080p), the 4 to 30 s range, and the rule that a clip takes a first frame or reference images, never both. `aetherwave_generate_image` says `gpt-image-2-t2i` at 2K costs 14 credits (it said 12). 35 default tools, unchanged.
 
 **0.5.9**: the music engine family is now called AetherWave Audio (was AetherWave Music) in `aetherwave_generate_music` and its model choice; the model values, the default (V6) and the 20-credit price are unchanged. 35 default tools, unchanged.
 

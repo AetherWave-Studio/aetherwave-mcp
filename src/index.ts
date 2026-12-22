@@ -423,7 +423,7 @@ Comic script/draw/assemble progress is per project, not per task: use aetherwave
       annotations: { readOnlyHint: true, openWorldHint: true },
       title: "List available video models",
       description:
-        "Returns every video-generation model AetherWave supports (Grok Imagine 1.5, Seedance 2.0 / 2.5, Hailuo 2.3, Kling 2.6 to 4.0, VEO 3.1, Wan 2.7, Happy Horse, etc.) with per-second credit cost, supported durations, resolutions, aspect ratios, and whether the model needs an input image (I2V). Call this before generate_video when you don't know the right model ID.",
+        "Returns every video-generation model AetherWave supports (Grok Imagine 1.5, Seedance 2.0 / 2.5 / 2.6, Hailuo 2.3, Kling 2.6 to 4.0, VEO 3.1, Wan 2.7, Happy Horse, etc.) with per-second credit cost, supported durations, resolutions, aspect ratios, and whether the model needs an input image (I2V). Call this before generate_video when you don't know the right model ID.",
       inputSchema: {},
     },
     async () => {
@@ -1035,13 +1035,16 @@ Pick a different model when the prompt has these signals:
 - First + last frame interpolation                          -> \`seedance-pro-i2v\` with both \`imageUrl\` + \`endImageUrl\`
 - Cheapest test                                             -> \`hailuo-2.0-standard\` @ 512p (3 cr/s, ~18 cr for 6s) or \`grok-imagine-1-5-preview\` @ 480p (4 cr/s, ~24 cr for 6s)
 - Clip 12-15s                                               -> \`grok-imagine-1-5-preview\` (accepts up to 15s)
-- True 4K                                                   -> \`kling-3.0-4k-t2v\` (94 cr/s, expensive but native 4K)
+- True 4K                                                   -> \`kling-3.0-4k-t2v\` (94 cr/s, native 4K) or \`seedance-2-6-t2v\` at \`resolution: "4K"\` (334 cr/s, sound included)
+- Long clip up to 30 s with sound                           -> \`seedance-2-6-flash-t2v\` (35 cr/s at 720p, 71 at 1080p) or \`seedance-2-6-t2v\` (84 cr/s at 720p, 210 at 1080p, 334 at 4K)
 
 **Audio in generated video:** \`grok-imagine-1-5-preview\`, \`seedance-pro-t2v\`, and the VEO 3.x family include audio at base cost (no surcharge). Kling 2.6 and Kling 3.0 are the outliers - they price audio as a +50-100% surcharge (Kling 2.6 doubles the cost, Kling 3.0 Pro adds ~46%). Default to Grok / Seedance / VEO when sound matters and you don't want to think about audio pricing.
 
 **Cost framing:** resolution and duration drive cost more than model choice. A 6-second 480p Grok generation costs ~24 cr; the same prompt at 1080p Seedance 2 is ~858 cr (35x more). Pick the lowest acceptable resolution + duration first.
 
 **For I2V models:** \`imageUrl\` is required. For first+last-frame models, pass \`endImageUrl\` too.
+
+**Seedance 2.6 and 2.6 Flash** (\`seedance-2-6-t2v\`, \`seedance-2-6-i2v\`, \`seedance-2-6-flash-t2v\`, \`seedance-2-6-flash-i2v\`): 4 to 30 s; 720p and 1080p on both, 4K on 2.6 only; no 480p. Aspect ratios adaptive, 16:9, 9:16, 1:1, 4:3, 3:4, 21:9. Pass \`generateAudio: true\` for sound; the price is the same with or without it. Give a first frame (\`imageUrl\`, optionally \`endImageUrl\`) OR reference images (\`referenceImages\`), never both; a last frame never goes alone. The platform refuses any other combination before it charges.
 
 ## Consistent characters
 
@@ -1082,9 +1085,9 @@ Ask the user only when:
             "Duration in seconds. Grok Imagine accepts 6-15; other models have their own ranges (see list_video_models).",
           ),
         resolution: z
-          .enum(["480p", "720p", "1080p", "2K"])
+          .enum(["480p", "720p", "1080p", "2K", "4K"])
           .optional()
-          .describe("Output resolution. Default depends on model."),
+          .describe("Output resolution. Default depends on model. 4K is for Seedance 2.6 (seedance-2-6-t2v / -i2v); see list_video_models for what each model offers."),
         aspectRatio: z
           .string()
           .optional()
