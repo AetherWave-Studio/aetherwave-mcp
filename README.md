@@ -8,7 +8,7 @@ Model Context Protocol server for [AetherWave Studio](https://aetherwavestudio.c
 
 One install. One token. Thirty-five default tools covering:
 
-- **Music** - AetherWave Audio: V6 Newest, V5.5 Tailored, V5 Expressive, V4.5 Long, V4 Classic, V3.5 Original
+- **Music** - AetherWave Audio: Standard (vocal) and Instrumental, one track each; the earlier engine (V6 Newest, V5.5 Tailored, V5 Expressive, V4.5 Long, V4 Classic, V3.5 Original) runs when a tuning option is set
 - **Image gen** - Grok Imagine, GPT Image 2, Seedream V4, Wan 2.7, Nano Banana 2, Flux 2, Qwen Image, Z-Image Turbo
 - **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5
 - **Image utility** - 2x / 4x upscale, Recraft background removal (with automatic BiRefNet v2 failover), Reframe (outpaints to a new aspect ratio)
@@ -109,7 +109,7 @@ AETHERWAVE_API_KEY=aw_live_... npx -y @aetherwave-studio/mcp
 | `aetherwave_list_master_presets` | Enumerate the 12 mastering presets with target LUFS, tags, descriptions |
 | `aetherwave_generate_image` | T2I or I2I across 8+ models. Default `grok-imagine-t2i` (6 cr, 2 outputs) |
 | `aetherwave_generate_video` | T2V or I2V across 7+ model families. Native audio, reference-image identity lock, async submit |
-| `aetherwave_generate_music` | AetherWave Audio, V6 Newest by default. Two tracks per submission, lyrics + instrumental |
+| `aetherwave_generate_music` | AetherWave Audio Standard (14 cr) or Instrumental (11 cr), one track; tuning options use the earlier engine (20 cr, two tracks) |
 | `aetherwave_edit_image` | I2I editing. Default `grok-imagine-i2i` (10 cr, one image) |
 | `aetherwave_upscale_image` | 2x or 4x upscale, 4 cr |
 | `aetherwave_reframe_image` | Reframe to a new aspect ratio (outpaints edges, 12 cr flat) |
@@ -414,13 +414,13 @@ T2V or I2V. Submits, polls for up to ~45 s, and returns the URL if the render fi
 
 ### `aetherwave_generate_music`
 
-Music generation with AetherWave Audio. Two tracks per submission.
+Music generation with AetherWave Audio. A new song runs on Standard (14 credits, one track) or, with `instrumental: true`, on Instrumental (11 credits, one track). Setting `styleWeight`, `weirdnessConstraint`, `audioWeight` or `negativeTags` sends the request to the earlier engine instead (20 credits, two tracks, `model` honoured); it also runs if Standard or Instrumental is unavailable.
 
 | Param | Type | Required | Default | Notes |
 |-------|------|----------|---------|-------|
 | `prompt` | string | yes | - | Style/mood/topic description |
 | `instrumental` | boolean | no | `false` | If true, no vocals |
-| `model` | enum | no | `V6` | `V6` Newest, `V5_5` Tailored, `V5` Expressive, `V4_5` Long, `V4` Classic, `V3_5` Original. All 20 credits |
+| `model` | enum | no | `V6` | Earlier engine only: `V6` Newest, `V5_5` Tailored, `V5` Expressive, `V4_5` Long, `V4` Classic, `V3_5` Original. 20 credits for two tracks |
 | `title` | string | no | - | Optional title for the tracks |
 | `lyrics` | string | no | - | Custom lyrics, omit to let the engine write them |
 
@@ -815,6 +815,8 @@ Not exposed via MCP. Soul Forge remains a consumer feature on the web at https:/
 ## Versioning
 
 This package follows semver. Tools that change behavior in a breaking way will bump the major version. New tools and additive parameters bump the minor version. Bug fixes bump the patch version.
+
+**0.6.1**: `aetherwave_generate_music` describes what a call runs on since the platform's music line-up opened to members (2026-12-23): a new song is AetherWave Audio Standard (14 credits, one track) or Instrumental (11 credits, one track), and `model` is ignored there; any tuning option (`styleWeight`, `weirdnessConstraint`, `audioWeight`, `negativeTags`) sends it to the earlier engine (20 credits, two tracks). Text only: the request the tool sends is unchanged. 35 default tools, unchanged.
 
 **0.6.0**: Seedance 2.6 and 2.6 Flash (`seedance-2-6-t2v`, `seedance-2-6-i2v`, `seedance-2-6-flash-t2v`, `seedance-2-6-flash-i2v`), open to members on the platform since 2026-12-22. `aetherwave_generate_video` takes `resolution: "4K"` for Seedance 2.6, and its text gives the prices (credits a second, sound included: 2.6 at 84 / 210 / 334 for 720p / 1080p / 4K, Flash at 35 / 71 for 720p / 1080p), the 4 to 30 s range, and the rule that a clip takes a first frame or reference images, never both. `aetherwave_generate_image` says `gpt-image-2-t2i` at 2K costs 14 credits (it said 12). 35 default tools, unchanged.
 
