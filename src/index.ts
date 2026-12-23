@@ -1206,7 +1206,7 @@ Ask the user only when:
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       title: "Generate music",
       description:
-        "Generates AI music with AetherWave Audio. Returns two tracks per submission. Default model is V6 (newest, best quality, the same default as the website). For instrumental output set `instrumental: true`. Music gen typically takes 30-90s - this tool polls with up to a 6-minute budget. A `title` is honoured with lyrics, and on an instrumental whose description fits the model style cap (200 chars on V3_5/V4, 1000 otherwise); a vocal song without lyrics is named by the engine. Transient `GENERATE_AUDIO_FAILED` errors are common; retry once before degrading the model version." + RETURNS_NOTE,
+        "Generates AI music with AetherWave Audio. A new song from a description (optionally with lyrics) runs on AetherWave Audio Standard: 14 credits, ONE track. With `instrumental: true` it runs on AetherWave Audio Instrumental: 11 credits, ONE track. Each track names its engine in `engineName`. The `model` version list and the four tuning options (styleWeight, weirdnessConstraint, audioWeight, negativeTags) belong to the earlier engine: setting any tuning option sends the request there instead (20 credits, TWO tracks, `model` honoured, V6 by default), and the earlier engine also runs if Standard or Instrumental is unavailable. Music gen typically takes 30-90s - this tool polls with up to a 6-minute budget. A `title` is honoured with lyrics, and on an instrumental whose description fits the model style cap (200 chars on V3_5/V4, 1000 otherwise); a vocal song without lyrics is named by the engine. Transient `GENERATE_AUDIO_FAILED` errors are common; retry once before degrading the model version." + RETURNS_NOTE,
       inputSchema: {
         prompt: z
           .string()
@@ -1220,7 +1220,7 @@ Ask the user only when:
         model: z
           .enum(["V3_5", "V4", "V4_5", "V5", "V5_5", "V6"])
           .optional()
-          .describe("AetherWave Audio version: V6 Newest (default), V5_5 Tailored, V5 Expressive, V4_5 Long, V4 Classic, V3_5 Original. All cost the same 20 credits."),
+          .describe("Earlier-engine version, used only when a tuning option is set or Standard/Instrumental is unavailable (otherwise ignored): V6 Newest (default), V5_5 Tailored, V5 Expressive, V4_5 Long, V4 Classic, V3_5 Original. 20 credits for two tracks on any version."),
         title: z
           .string()
           .optional()
@@ -1251,7 +1251,7 @@ Ask the user only when:
           .max(1)
           .optional()
           .describe(
-            "0 to 1. How closely to follow the style description. Higher sticks to it, lower lets the model roam. Use when someone asks to stay closer to, or further from, a described sound. Only applies with lyrics or on a titled instrumental.",
+            "0 to 1. How closely to follow the style description. Higher sticks to it, lower lets the model roam. Use when someone asks to stay closer to, or further from, a described sound. Only applies with lyrics or on a titled instrumental. Setting it sends the request to the earlier engine (20 credits, two tracks) instead of Standard or Instrumental.",
           ),
         weirdnessConstraint: z
           .number()
@@ -1259,7 +1259,7 @@ Ask the user only when:
           .max(1)
           .optional()
           .describe(
-            "0 to 1. How experimental the result is. Higher is stranger and more unexpected, lower is safer and more conventional. Use when someone asks to make it weirder or more normal. Only applies with lyrics or on a titled instrumental.",
+            "0 to 1. How experimental the result is. Higher is stranger and more unexpected, lower is safer and more conventional. Use when someone asks to make it weirder or more normal. Only applies with lyrics or on a titled instrumental. Setting it sends the request to the earlier engine (20 credits, two tracks) instead of Standard or Instrumental.",
           ),
         audioWeight: z
           .number()
@@ -1267,13 +1267,13 @@ Ask the user only when:
           .max(1)
           .optional()
           .describe(
-            "0 to 1. Weighting on the audio character of the generation. Only applies with lyrics.",
+            "0 to 1. Weighting on the audio character of the generation. Only applies with lyrics. Setting it sends the request to the earlier engine (20 credits, two tracks) instead of Standard or Instrumental.",
           ),
         negativeTags: z
           .string()
           .optional()
           .describe(
-            "Comma-separated things to AVOID, e.g. 'heavy metal, screaming, distorted guitar'. Use when someone says they do not want a particular sound. Only applies with lyrics or on a titled instrumental.",
+            "Comma-separated things to AVOID, e.g. 'heavy metal, screaming, distorted guitar'. Use when someone says they do not want a particular sound. Only applies with lyrics or on a titled instrumental. Setting it sends the request to the earlier engine (20 credits, two tracks) instead of Standard or Instrumental.",
           ),
         ...waitArgs,
       },
