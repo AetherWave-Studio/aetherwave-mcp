@@ -154,11 +154,11 @@ export async function fetchPublic(raw: string): Promise<Response> {
 }
 
 /** Fetch a public URL with the size cap enforced while streaming. */
-async function fromUrl(raw: string): Promise<Media> {
+async function fromUrl(raw: string, limit = MAX_UPLOAD_BYTES, over: (n: number) => Error = (n) => new Error(tooBig(n))): Promise<Media> {
   const res = await fetchPublic(raw); // every redirect hop checked (see fetchPublic)
   if (!res || !res.ok) throw new Error(`Fetching the URL failed: ${res?.status} ${res?.statusText}`);
   const declared = Number(res.headers.get("content-length") || 0);
-  if (declared > MAX_UPLOAD_BYTES) throw new Error(tooBig(declared));
+  if (declared > limit) { await res.body?.cancel().catch(() => {}); throw over(declared); }
   const chunks: Uint8Array[] = [];
   let total = 0;
   const reader = res.body?.getReader();
@@ -167,7 +167,7 @@ async function fromUrl(raw: string): Promise<Media> {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.length;
-    if (total > MAX_UPLOAD_BYTES) { await reader.cancel().catch(() => {}); throw new Error(tooBig(total)); }
+    if (total > limit) { await reader.cancel().catch(() => {}); throw over(total); }
     chunks.push(value);
   }
   const bytes = Buffer.concat(chunks);
@@ -194,6 +194,43 @@ async function fromFile(path: string): Promise<Media> {
   const mime = mimeFromName(full);
   if (!mime) throw new Error(`Unsupported file type ${extname(full) || "(none)"}. Images: png jpg webp gif. Audio: mp3 wav m4a flac ogg. Video: mp4 webm mov.`);
   return { bytes: await readFile(full), mime, filename: basename(full) };
+}
+
+/** Reference videos for generate_video, combined. The platform takes them as base64 in a JSON body capped at
+ *  100 MB, and base64 grows a file by a third, so the raw total stays under 70 MB. */
+export const MAX_REFERENCE_VIDEO_TOTAL_BYTES = 70 * 1024 * 1024;
+
+/**
+ * Turn one reference video (a public https URL, a data URL, or, on the npx server only, a path on this computer)
+ * into the base64 data URL the platform's videoRefs field takes. The platform measures each one's length itself
+ * (it refuses URLs it cannot measure), so the bytes must travel. `maxBytes` caps this one file; a URL is cut off
+ * while streaming, so an oversized file is never held whole.
+ */
+export async function referenceVideoToDataUrl(ref: string, { local, maxBytes }: { local: boolean; maxBytes: number }): Promise<{ dataUrl: string; bytes: number }> {
+  const raw = String(ref || "").trim();
+  const tooLarge = (n: number) =>
+    new Error(`A reference video is ${(n / 1048576).toFixed(1)} MB; reference videos can total about ${Math.round(maxBytes / 1048576)} MB here. Trim or compress it (15 s at 480p or 720p is usually a few MB).`);
+  const notVideo = (mime: string) =>
+    new Error(`A reference video must be a video (mp4, webm or mov); got ${mime || "an unknown type"} from ${raw.slice(0, 80)}`);
+  if (raw.startsWith("data:")) {
+    // data:<mime>[;param=value...];base64,<data>  -  passed through as given once checked.
+    const m = raw.match(/^data:([^;,]+)((?:;[^;,]*)*?);base64,/i);
+    if (!m) throw new Error("A reference video data URL must be base64 (data:video/mp4;base64,...).");
+    if (mediaKind(m[1]) !== "video") throw notVideo(m[1]);
+    const bytes = Math.floor(((raw.length - m[0].length) * 3) / 4);
+    if (bytes > maxBytes) throw tooLarge(bytes);
+    return { dataUrl: raw, bytes };
+  }
+  let media: Media;
+  if (/^https?:\/\//i.test(raw)) media = await fromUrl(raw, maxBytes, tooLarge);
+  else if (local) {
+    const full = resolve(raw);
+    const info = await stat(full).catch(() => null);
+    if (info?.isFile() && info.size > maxBytes) throw tooLarge(info.size);
+    media = await fromFile(raw);
+  } else throw new Error("referenceVideos takes a public https URL or a data URL on this remote connector; a file path works only with the npx server on your own computer.");
+  if (mediaKind(media.mime) !== "video") throw notVideo(media.mime);
+  return { dataUrl: `data:${media.mime};base64,${Buffer.from(media.bytes).toString("base64")}`, bytes: media.bytes.length };
 }
 
 function tooBig(n: number) {
