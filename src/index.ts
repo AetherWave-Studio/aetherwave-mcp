@@ -28,7 +28,7 @@ import {
 } from "./api.js";
 import { registerComicTools } from "./comic.js";
 import { registerMerchTools } from "./merch.js";
-import { fetchPublic, registerGalleryTools } from "./gallery.js";
+import { fetchPublic, registerGalleryTools, referenceVideoToDataUrl, MAX_REFERENCE_VIDEO_TOTAL_BYTES } from "./gallery.js";
 import { registerAudioTools } from "./audio.js";
 import { MAX_IMAGE_COUNT, imageCountBody } from "./image-count.js";
 import { musicRequestBody } from "./music-body.js";
@@ -131,6 +131,24 @@ function softDeadlineFor(args: { wait?: boolean; async?: boolean }, fullTimeoutM
 /** Cap on a single fetched reference image. Nine of these go in one request
  *  body as base64, which inflates by ~33%, so keep each one sane. */
 const MAX_REFERENCE_BYTES = 8 * 1024 * 1024;
+
+/** The Seedance 2.x ids the platform prices a video reference on (credits.videoRefUnitKie in the platform's
+ *  server/video-routes.ts). Any other model drops a video reference, so the tool refuses it before the charge. */
+export const VIDEO_REFERENCE_MODELS = [
+  "seedance-2", "seedance-2-t2v", "seedance-2-i2v",
+  "seedance-2-fast", "seedance-2-fast-t2v", "seedance-2-fast-i2v",
+  "seedance-2-mini", "seedance-2-mini-t2v", "seedance-2-mini-i2v",
+  "seedance-2-5", "seedance-2-5-t2v", "seedance-2-5-i2v",
+  "seedance-2-6-t2v", "seedance-2-6-i2v", "seedance-2-6-flash-t2v", "seedance-2-6-flash-i2v",
+];
+/** The platform's own limits (server/video-ref-seconds.ts): 3 videos, 15 s in total, measured on the server. */
+export const MAX_REFERENCE_VIDEOS = 3;
+/** Resolutions with a MEASURED reference-video price (videoRefUnitKie keys): 720p only on 2.6 and 2.6 Flash. */
+export function referenceVideoResolutions(model: string): string[] {
+  return model.startsWith("seedance-2-6") ? ["720p"] : ["480p", "720p"];
+}
+/** The whole JSON body: the platform route accepts 100 MB, the edge in front of it the same; keep a margin. */
+const MAX_SUBMIT_BODY_BYTES = 95 * 1024 * 1024;
 
 /**
  * Fetch an image URL and return it as a base64 data URL.
@@ -1050,6 +1068,15 @@ Pick a different model when the prompt has these signals:
 
 If the user names a person they already have ("my Amy character"), pass \`character: "Amy"\`: the tool attaches that character's reference pack and appends its \`identityBlock\` verbatim (or do it by hand: call \`aetherwave_list_characters\`, append \`identityBlock\`, pass \`referenceImages\`). Do NOT use \`imageUrl\` for this - a starting frame switches the engine to first-frame mode and drops the reference images, which is the opposite of what a consistent character needs.
 
+## Putting a character into the user's own video (reference video)
+
+When the user wants their character in a video they already have ("put Cade in my gym video", "replace me with Amy in this clip"), pass \`referenceVideos\` with that video, \`character\` with the name, a Seedance 2.x model (\`seedance-2-mini\` is the cheapest), and a prompt such as "Replace the person in the reference video with the character in the reference images. Follow the movement and camera of the reference video, not the people in it." The engine follows the reference's motion and framing and swaps in the character.
+- Up to 3 reference videos, 15 s in total. Each is a public https URL or a data URL (on the npx server, also a file path on the user's computer).
+- Only the Seedance 2.x families take one: 2.0 (\`seedance-2\`), Fast (\`seedance-2-fast\`), Mini (\`seedance-2-mini\`) and 2.5 (\`seedance-2-5\`), each with its -t2v and -i2v ids, at 480p or 720p; 2.6 and 2.6 Flash (\`seedance-2-6-t2v\`, \`seedance-2-6-i2v\`, \`seedance-2-6-flash-t2v\`, \`seedance-2-6-flash-i2v\`) at 720p only.
+- A reference video is billed on its own length too: credits grow with reference seconds plus output seconds. The platform measures the length itself; it refuses a reference it cannot read, or over 15 s in total, before any charge. Tell the user the price and get a yes before a render over 100 credits.
+- No \`imageUrl\` with it: the character goes in as reference images.
+- Use only the user's own videos, of themselves or of someone who agreed. It is one take and may need a retry.
+
 ## Writing dialogue
 
 \`duration\` is authoritative: the engine honours the seconds you ask for to within ~0.1s and then **fits the line to that length by changing pace**, rather than finishing early. So write the line to the clip length - do NOT estimate the clip length from the line. Measured on a 22-clip production: ~2 words per second of clip. A words-per-minute figure from a voice description describes the character, not the engine, and budgeting by it overran by 35%.
@@ -1119,6 +1146,13 @@ Ask the user only when:
           .describe(
             "Up to 9 image URLs used as identity anchors held consistent ACROSS the whole clip. THIS is the parameter for a consistent character - pass the character's referenceImages from aetherwave_list_characters. Mutually exclusive with imageUrl: a supplied first frame switches the engine to first-frame mode and DROPS these, disabling the only no-drift mechanism there is. Platform https URLs are fetched and encoded for you.",
           ),
+        referenceVideos: z
+          .array(z.string().min(1))
+          .max(MAX_REFERENCE_VIDEOS)
+          .optional()
+          .describe(
+            "Up to 3 of the user's own videos, 15 s in total, whose motion and framing the clip follows: the way to put a character into a video the user already has (pair with character). Each a public https URL or a data URL; a file path works only on the npx server. Seedance 2.x only (see the description); billed on reference seconds plus output seconds. Cannot be combined with imageUrl.",
+          ),
         ...waitArgs,
       },
     },
@@ -1129,6 +1163,22 @@ Ask the user only when:
          * reference images are dropped. Silently honouring one and discarding
          * the other is how a "keep this character consistent" request quietly
          * returns a drifting face, so refuse the ambiguous call. */
+        const model = args.model || "grok-imagine-1-5-preview";
+        /* Reference videos (row 628): refused here, before any network call, when the model would drop them
+         * (only the Seedance 2.x ids priced for one take them), with a first frame, or at a resolution with no
+         * measured reference price. */
+        if (args.referenceVideos?.length) {
+          if (!VIDEO_REFERENCE_MODELS.includes(model)) {
+            return errorResult(new Error(`referenceVideos needs a Seedance 2.x model; ${model} does not take a reference video. seedance-2-mini is the cheapest (see the tool description for the list).`));
+          }
+          if (args.imageUrl || args.endImageUrl) {
+            return errorResult(new Error("referenceVideos cannot be combined with imageUrl or endImageUrl: a first frame switches the engine out of reference mode. Pass the character (or referenceImages) with the reference video instead."));
+          }
+          const allowed = referenceVideoResolutions(model);
+          if (args.resolution && !allowed.includes(args.resolution)) {
+            return errorResult(new Error(`With a reference video, ${model} runs at ${allowed.join(" or ")}; ${args.resolution} is not offered.`));
+          }
+        }
         let prompt = args.prompt;
         let referenceImages = args.referenceImages;
         let character: ResolvedCharacter | null = null;
@@ -1157,11 +1207,30 @@ Ask the user only when:
           ? await Promise.all(referenceImages.map((u) => toDataUrl(u)))
           : undefined;
 
+        /* The platform reads reference videos from videoRefs as base64 and measures each length itself to
+         * price it (it refuses a URL). One running total over the WHOLE body, checked as each file arrives,
+         * so an oversized set is refused before the next download rather than after all of them. */
+        let videoRefs: string[] | undefined;
+        if (args.referenceVideos?.length) {
+          let bodyBytes = Buffer.byteLength(prompt) + (additionalImages ?? []).reduce((n, d) => n + d.length, 0);
+          videoRefs = [];
+          for (const ref of args.referenceVideos) {
+            const remaining = Math.floor(((MAX_SUBMIT_BODY_BYTES - bodyBytes) * 3) / 4);
+            if (remaining <= 0) break;
+            const { dataUrl } = await referenceVideoToDataUrl(ref, { local, maxBytes: Math.min(remaining, MAX_REFERENCE_VIDEO_TOTAL_BYTES) });
+            bodyBytes += dataUrl.length;
+            videoRefs.push(dataUrl);
+          }
+          if (videoRefs.length < args.referenceVideos.length || bodyBytes > MAX_SUBMIT_BODY_BYTES) {
+            return errorResult(new Error(`The reference videos and images together are too large to send (the limit is about ${Math.round(MAX_REFERENCE_VIDEO_TOTAL_BYTES / 1048576)} MB of video). Trim or compress the videos: 15 s at 480p or 720p is usually a few MB.`));
+          }
+        }
+
         const { status, taskId, running } = await client.submitAndPoll<any>({
           submitPath: "/api/generate-video",
           submitBody: {
             prompt,
-            model: args.model || "grok-imagine-1-5-preview",
+            model,
             duration: args.duration,
             resolution: args.resolution,
             aspectRatio: args.aspectRatio,
@@ -1170,6 +1239,7 @@ Ask the user only when:
             mode: args.mode,
             generateAudio: args.generateAudio,
             additionalImages,
+            videoRefs,
           },
           statusPath: (id) => `/api/generate-video/status/${id}`,
           timeoutMs: 8 * 60_000,
