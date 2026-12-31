@@ -9,10 +9,10 @@ Model Context Protocol server for [AetherWave Studio](https://aetherwavestudio.c
 One install. One token. Thirty-five default tools covering:
 
 - **Music** - AetherWave Audio: Standard (vocal) and Instrumental, one track each; the earlier engine (V6 Newest, V5.5 Tailored, V5 Expressive, V4.5 Long, V4 Classic, V3.5 Original) runs when a tuning option is set
-- **Image gen** - Grok Imagine, GPT Image 2, Seedream V4, Wan 2.7, Nano Banana 2, Flux 2, Qwen Image, Z-Image Turbo
-- **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5
+- **Image gen** - Grok Imagine, GPT Image 2, Seedream V4, Wan 2.7, Nano Banana 2, Flux 2, Qwen Image, Muse Image 2.0, Z-Image Turbo
+- **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5, Muse Image 2.0
 - **Image utility** - 2x / 4x upscale, Recraft background removal (with automatic BiRefNet v2 failover), Reframe (outpaints to a new aspect ratio)
-- **Video** - Grok Imagine 1.5, Seedance 2.0 / 2.5 / 2.6, Hailuo 2.3, Kling 2.6 to 4.0, VEO 3.1, Wan 2.7, Happy Horse
+- **Video** - Grok Imagine 1.5, Seedance 2.0 / 2.5 / 2.6, Hailuo 2.3, Kling 2.6 to 4.0, VEO 3.1, Wan 2.7, Happy Horse, MAGI-2.5
 - **Video utility** - video upscaler (1080p to 8K), rembg u2netp background removal, Luma Ray 3.2 reframe
 - **Audio mastering** - 12 genre/style presets via the AetherWave Python service
 - **Voiceover** - text to speech in 9 voices on Fish Audio, 5 credits per 1,000 characters
@@ -329,7 +329,7 @@ T2I or I2I. Submits, polls, returns final URLs.
 | `negative_prompt` | string | no | - | Supported by some models |
 | `seed` | int | no | - | Deterministic generation, supported by some |
 
-**Selection signals (built into the tool description):** single best image → `gpt-image-2-t2i` (9 cr at 1K, 14 at 2K). Photoreal → `gpt-image-2-t2i` or `nano-banana-2`. Text-in-image → `gpt-image-2-t2i`. NSFW → `wan-2.5-spicy-t2i`. Premium → `grok-imagine-quality-t2i` (14 cr). Cheapest → `z-image-turbo` (2 cr).
+**Selection signals (built into the tool description):** single best image → `gpt-image-2-t2i` (9 cr at 1K, 14 at 2K). Photoreal → `gpt-image-2-t2i` or `nano-banana-2`. Text-in-image → `gpt-image-2-t2i`. NSFW → `wan-2.5-spicy-t2i`. Premium → `grok-imagine-quality-t2i` (14 cr). Cheapest → `muse-image-2-t2i` (2 cr, 1K or 2K, up to 10 references) or `z-image-turbo` (5 cr, fastest).
 
 **Returns:** `{ taskId, state, images, autoSaved, creationIds }`
 
@@ -762,7 +762,7 @@ AetherWave uses a single credit pool. Buy bundles starting at $4.99 / 500 credit
 
 Typical costs:
 
-- **Image gen** - 2 cr (Z-Image Turbo) to 34 cr (premium models at 4K); default 6 cr for 2 images
+- **Image gen** - 2 cr (Muse Image 2.0) to 34 cr (premium models at 4K); default 6 cr for 2 images
 - **Image edit** - 6 cr to 34 cr; default 10 cr (Grok Imagine I2I)
 - **Image utility** - 4 cr (2x or 4x upscale), 5 cr (background removal), 12 cr (reframe, flat)
 - **Video** - 4 cr/sec (Grok Imagine at 480p) up to 334 cr/sec (Seedance 2.6 at 4K); VEO 3.1 is a fixed 42 / 84 / 350 cr per 8 s clip
@@ -815,6 +815,8 @@ Not exposed via MCP. Soul Forge remains a consumer feature on the web at https:/
 ## Versioning
 
 This package follows semver. Tools that change behavior in a breaking way will bump the major version. New tools and additive parameters bump the minor version. Bug fixes bump the patch version.
+
+**0.7.1**: two new models in the tool text, both live on the platform since 2026-12-30. Muse Image 2.0 (`muse-image-2-t2i`): 2 credits an image at 1K or 2K, text only or up to 10 reference images (named @Image1 ... in the prompt), on `aetherwave_generate_image` and `aetherwave_edit_image`. MAGI-2.5 (`magi-2-5-t2v`): text to video only, 1080p, 4 to 30 s, 23 credits a second, sound on unless `generateAudio: false` (same price); `aetherwave_generate_video` refuses an image, reference or character on it before sending. `aetherwave_generate_image` gives the current prices of `z-image-turbo` (5, was 2) and `nano-banana-2` at 1K (12, was 8). `aetherwave_get_job` no longer passes on supplier-named fields (such as the request a video job sent upstream) in its `raw` payload. 35 default tools, unchanged.
 
 **0.7.0**: `aetherwave_generate_video` takes `referenceVideos`: up to 3 of the user's own videos, 15 s in total, that the clip follows for motion and framing. With `character` this puts one of the user's UGC characters into a video they already have ("put Cade in my gym video"). Seedance 2.x models only (`seedance-2-mini` is the cheapest); each is a public https URL or a data URL, or a file path on the npx server. A reference video is billed on its own length too: credits grow with reference seconds plus output seconds (Mini at 480p: a 6 s reference and a 4 s clip is 34 credits). The platform measures each length itself and refuses one it cannot read, or over 15 s, before any charge. With a reference video the resolution is 480p or 720p (720p only on 2.6 and 2.6 Flash); anything else is refused before sending. 35 default tools, unchanged.
 

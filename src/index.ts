@@ -147,6 +147,33 @@ export const MAX_REFERENCE_VIDEOS = 3;
 export function referenceVideoResolutions(model: string): string[] {
   return model.startsWith("seedance-2-6") ? ["720p"] : ["480p", "720p"];
 }
+/** Video models that take text only (row 624). Any picture, reference or character on one is refused before sending. */
+export const TEXT_ONLY_VIDEO_MODELS = ["magi-2-5-t2v"];
+/** Resolutions each text-only model renders at (the platform catalogue: MAGI-2.5 is 1080p only). */
+const TEXT_ONLY_VIDEO_RESOLUTIONS: Record<string, string[]> = { "magi-2-5-t2v": ["1080p"] };
+/** Image models whose reference cap is below the tool's general cap (IMAGE_MAX_REFERENCES). */
+export const IMAGE_MODEL_REFERENCE_CAP: Record<string, number> = { "muse-image-2-t2i": 10 };
+/** Null when the call is fine for `model`; otherwise the refusal. Any model outside TEXT_ONLY_VIDEO_MODELS is fine here. */
+export function textOnlyVideoProblem(
+  model: string,
+  a: { imageUrl?: string; endImageUrl?: string; referenceImages?: string[]; referenceVideos?: string[]; character?: string; resolution?: string },
+): string | null {
+  const id = model.trim().toLowerCase();
+  if (!TEXT_ONLY_VIDEO_MODELS.includes(id)) return null;
+  const res = TEXT_ONLY_VIDEO_RESOLUTIONS[id];
+  if (a.resolution && res && !res.includes(a.resolution)) {
+    return `${model} renders at ${res.join(" or ")} only; ${a.resolution} is not offered. Nothing was sent or charged.`;
+  }
+  const given = [
+    a.imageUrl ? "imageUrl" : null,
+    a.endImageUrl ? "endImageUrl" : null,
+    a.referenceImages?.length ? "referenceImages" : null,
+    a.referenceVideos?.length ? "referenceVideos" : null,
+    a.character ? "character" : null,
+  ].filter(Boolean);
+  if (!given.length) return null;
+  return `${model} makes video from text only; remove ${given.join(", ")}, or pick a model that takes one (see list_video_models). Nothing was sent or charged.`;
+}
 /** The whole JSON body: the platform route accepts 100 MB, the edge in front of it the same; keep a margin. */
 const MAX_SUBMIT_BODY_BYTES = 95 * 1024 * 1024;
 
@@ -476,16 +503,19 @@ Default: \`grok-imagine-t2i\` (6 cr, 2 outputs per call, fast, general purpose).
 Pick a different model when the prompt has these signals:
 
 - "single best result" / "one image" / production / no time to pick from variations -> \`gpt-image-2-t2i\` (9 cr, 1 output, top general quality)
-- "photoreal" / "photo of" / "realistic"     -> \`gpt-image-2-t2i\` (9 cr, best general realism), \`nano-banana-2\` (8 cr @ 1K), or \`z-image-turbo\` (2 cr, fastest)
+- "photoreal" / "photo of" / "realistic"     -> \`gpt-image-2-t2i\` (9 cr, best general realism), \`nano-banana-2\` (12 cr @ 1K), or \`z-image-turbo\` (5 cr, fastest)
 - "highest quality" / "premium" / no budget  -> \`gpt-image-2-t2i\` at 2K (14 cr), or \`grok-imagine-quality-t2i\` (14 cr)
 - Text inside the image (signs, posters, typography) -> \`gpt-image-2-t2i\` (strongest lettering of the live models)
 - Album art / cover art                      -> \`gpt-image-2-t2i\` for one strong image; \`grok-imagine-t2i\` for 2 variations to choose from; \`seedream-v4-t2i\` if 4K wanted
 - Logo or design with embedded text          -> \`gpt-image-2-t2i\`
 - NSFW / adult / explicit                    -> \`wan-2.5-spicy-t2i\` (auto-tags creation as 18+; routes to adult gallery)
-- Cheapest possible / quick test             -> \`z-image-turbo\` (2 cr)
+- Cheapest possible / quick test / budget    -> \`muse-image-2-t2i\` (Muse Image 2.0, 2 cr an image at 1K or 2K, one image, 30-90 s)
+- Combine several pictures into one (product + person + place) -> \`muse-image-2-t2i\` with up to 10 \`referenceImages\`, named @Image1, @Image2 ... in the prompt in the order sent (still 2 cr). With \`character\`, the character's pictures are sent first and yours follow them, so number yours after the character's
 - Multiple variations to compare             -> keep \`grok-imagine-t2i\` (2 outputs per call) or \`seedream-v4-t2i\` with \`maxImages\` up to 6
 
-For I2I (reference image provided): prefer the dedicated \`aetherwave_edit_image\` tool for "change something in this image" intent. Use \`aetherwave_generate_image\` with I2I models only when you specifically want style transfer, premium quality (\`grok-imagine-quality-i2i\`), or adult content (\`wan-2.5-spicy-i2i\`).
+For I2I (reference image provided): prefer the dedicated \`aetherwave_edit_image\` tool for "change something in this image" intent. Use \`aetherwave_generate_image\` with I2I models only when you specifically want style transfer, premium quality (\`grok-imagine-quality-i2i\`), adult content (\`wan-2.5-spicy-i2i\`), or several references combined in one picture (\`muse-image-2-t2i\`, up to 10).
+
+**Muse Image 2.0** (\`muse-image-2-t2i\`): 1K or 2K (default 2K), aspect ratios 1:1, 16:9, 9:16, 3:2, 2:3, 4:3, 3:4, 5:4, 4:5, 21:9, 4:1, 1:4. Text only, or up to 10 reference images (public URLs) to edit or combine; it takes no seed, no negative prompt and no count.
 
 Always pass an explicit \`aspectRatio\` (e.g. "1:1" for square album art, "16:9" for video thumbnails, "9:16" for shorts/reels). Some upstream providers reject submissions with no aspect ratio.
 
@@ -534,7 +564,7 @@ Ask the user only when:
           )
           .optional()
           .describe(
-            "Array of public image URLs for image-to-image generation. Required when using an I2I model. A single URL string is also accepted (wrapped as a one-element array).",
+            "Array of public image URLs for image-to-image generation. Required when using an I2I model; optional on models that take both, such as muse-image-2-t2i (up to 10). A single URL string is also accepted (wrapped as a one-element array).",
           ),
         maxImages: z.coerce
           .number()
@@ -569,9 +599,14 @@ Ask the user only when:
         let prompt = args.prompt;
         let referenceImages = args.referenceImages;
         let character: ResolvedCharacter | null = null;
+        const imageModel = args.model || (args.character ? CHARACTER_DEFAULT_IMAGE_MODEL : "grok-imagine-t2i");
+        const refCap = IMAGE_MODEL_REFERENCE_CAP[imageModel] ?? IMAGE_MAX_REFERENCES;
         if (args.character) {
           character = await resolveCharacter(client, args.character);
-          ({ prompt, referenceImages } = applyCharacter(prompt, referenceImages, character, IMAGE_MAX_REFERENCES));
+          ({ prompt, referenceImages } = applyCharacter(prompt, referenceImages, character, refCap));
+        }
+        if ((referenceImages?.length ?? 0) > refCap) {
+          return errorResult(new Error(`${imageModel} takes at most ${refCap} reference images; got ${referenceImages!.length}. Nothing was sent or charged.`));
         }
         const { status, taskId, running } = await client.submitAndPoll<any>({
           submitPath: "/api/generate-image",
@@ -627,6 +662,7 @@ Pick a different model when:
 - Subtle edits / preserve composition / character consistency   -> \`flux-kontext-pro\` or \`flux-kontext-max\`
 - NSFW edits                                                    -> \`wan-2.5-spicy-i2i\`
 - Highest quality, time is not a concern (~5 min OK)            -> \`gpt-image-1.5-i2i\` (6 cr medium, 31 cr high) or \`grok-imagine-quality-i2i\` (14 cr)
+- Cheapest edit / budget                                        -> \`muse-image-2-t2i\` (Muse Image 2.0, 2 cr, one image at 1K or 2K, 30-90 s; keeps the source shape unless you pass \`aspectRatio\`)
 
 If the user simply says "edit this image" with no other signal, default to \`grok-imagine-i2i\`.` + RETURNS_NOTE,
       inputSchema: {
@@ -639,7 +675,7 @@ If the user simply says "edit this image" with no other signal, default to \`gro
           .string()
           .optional()
           .describe(
-            "Model ID. Defaults to 'grok-imagine-i2i' (10 cr, one image). Other options: 'seedream-v4-edit', 'wan-2.5-spicy-i2i', 'flux-kontext-pro', 'gpt-image-1.5-i2i', 'grok-imagine-quality-i2i'. Use list_image_models for the full list.",
+            "Model ID. Defaults to 'grok-imagine-i2i' (10 cr, one image). Other options: 'seedream-v4-edit', 'wan-2.5-spicy-i2i', 'flux-kontext-pro', 'gpt-image-1.5-i2i', 'grok-imagine-quality-i2i', 'muse-image-2-t2i' (2 cr). Use list_image_models for the full list.",
           ),
         aspectRatio: z
           .string()
@@ -1055,6 +1091,7 @@ Pick a different model when the prompt has these signals:
 - Clip 12-15s                                               -> \`grok-imagine-1-5-preview\` (accepts up to 15s)
 - True 4K                                                   -> \`kling-3.0-4k-t2v\` (94 cr/s, native 4K) or \`seedance-2-6-t2v\` at \`resolution: "4K"\` (334 cr/s, sound included)
 - Long clip up to 30 s with sound                           -> \`seedance-2-6-flash-t2v\` (35 cr/s at 720p, 71 at 1080p) or \`seedance-2-6-t2v\` (84 cr/s at 720p, 210 at 1080p, 334 at 4K)
+- 1080p from text only, up to 30 s, sound included       -> \`magi-2-5-t2v\` (MAGI-2.5, 23 cr/s, so a 30 s clip is 690 cr)
 
 **Audio in generated video:** \`grok-imagine-1-5-preview\`, \`seedance-pro-t2v\`, and the VEO 3.x family include audio at base cost (no surcharge). Kling 2.6 and Kling 3.0 are the outliers - they price audio as a +50-100% surcharge (Kling 2.6 doubles the cost, Kling 3.0 Pro adds ~46%). Default to Grok / Seedance / VEO when sound matters and you don't want to think about audio pricing.
 
@@ -1063,6 +1100,8 @@ Pick a different model when the prompt has these signals:
 **For I2V models:** \`imageUrl\` is required. For first+last-frame models, pass \`endImageUrl\` too.
 
 **Seedance 2.6 and 2.6 Flash** (\`seedance-2-6-t2v\`, \`seedance-2-6-i2v\`, \`seedance-2-6-flash-t2v\`, \`seedance-2-6-flash-i2v\`): 4 to 30 s; 720p and 1080p on both, 4K on 2.6 only; no 480p. Aspect ratios adaptive, 16:9, 9:16, 1:1, 4:3, 3:4, 21:9. Pass \`generateAudio: true\` for sound; the price is the same with or without it. Give a first frame (\`imageUrl\`, optionally \`endImageUrl\`) OR reference images (\`referenceImages\`), never both; a last frame never goes alone. The platform refuses any other combination before it charges.
+
+**MAGI-2.5** (\`magi-2-5-t2v\`): text to video only, no image, reference or character. 1080p only; durations 4, 5, 6, 8, 10, 12, 15, 20, 25 or 30 s (default 5); aspect ratios 16:9, 9:16, 1:1, 4:3, 3:4, 21:9. 23 credits a second (a 5 s clip is 115 cr, 30 s is 690 cr). Sound is ON unless you pass \`generateAudio: false\`; the price is the same either way. The tool refuses an image, reference or character on it before sending.
 
 ## Consistent characters
 
@@ -1137,7 +1176,7 @@ Ask the user only when:
           .boolean()
           .optional()
           .describe(
-            "Render native speech and sound WITH the video. Off by default, so a clip is SILENT unless you pass true. Free on Seedance 2.x at every resolution (measured: the sounded and silent runs bill identically) and included at base cost on Grok Imagine and VEO 3.x; Kling 2.6/3.0 surcharge for it. Pass true whenever the prompt contains dialogue - a talking head with no audio is not what the caller asked for.",
+            "Render native speech and sound WITH the video. Off by default on most models, so a clip is SILENT unless you pass true (MAGI-2.5 is the exception: sound on unless you pass false). Free on Seedance 2.x at every resolution (measured: the sounded and silent runs bill identically) and included at base cost on Grok Imagine and VEO 3.x; Kling 2.6/3.0 surcharge for it. Pass true whenever the prompt contains dialogue - a talking head with no audio is not what the caller asked for.",
           ),
         referenceImages: z
           .array(z.string().url())
@@ -1164,6 +1203,11 @@ Ask the user only when:
          * the other is how a "keep this character consistent" request quietly
          * returns a drifting face, so refuse the ambiguous call. */
         const model = args.model || "grok-imagine-1-5-preview";
+        /* Row 624: MAGI-2.5 is text to video only. The platform refuses any picture or video on it before pricing;
+         * refusing here too names the reason without a network call, and stops a character lookup that would
+         * only attach references the model cannot take. */
+        const textOnly = textOnlyVideoProblem(model, args);
+        if (textOnly) return errorResult(new Error(textOnly));
         /* Reference videos (row 628): refused here, before any network call, when the model would drop them
          * (only the Seedance 2.x ids priced for one take them), with a first frame, or at a resolution with no
          * measured reference price. */

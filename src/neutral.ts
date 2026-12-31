@@ -54,6 +54,13 @@ const SUPPLIER_FIELDS = new Set([
   "muleRouterModel",
 ]);
 
+/** Any camelCase key named after a supplier (row 624, 12-30: a video job's `raw` carried `kieInput` and
+ *  `kieTaskId`). The prefix must be followed by an upper-case letter, so a key such as "falseStart" or a model id
+ *  such as "atlas-upscale" is kept, and keys like kieInput, atlasJobId, falRequestId, byteplusTaskId are dropped. */
+const SUPPLIER_KEY_PREFIX_RE = /^(?:kie|atlas|fal|byteplus|muleRouter|qwen|alibaba|suno|mureka|minimax|treblo|mozart|stableAudio)(?:[A-Z]|_)/;
+/** camelCase, PascalCase (KieInput) and snake_case (kie_task_id) keys alike: the first letter is lowered first. */
+const SUPPLIER_KEY_PREFIX = { test: (k: string) => SUPPLIER_KEY_PREFIX_RE.test(k.charAt(0).toLowerCase() + k.slice(1)) };
+
 /** Supplier names as they appear in text (music engines added for row 379, 2026-12-14). Word-bounded so "fall", "atlas-..." ids and "Kiev" are safe where it matters. */
 export const SUPPLIER_TEXT = /\b(?:kie(?:\.ai)?|fal(?:\.ai|-ai)?|atlas ?cloud|atlas|byteplus|mule ?router|suno|treblo|mureka|minimax|stable ?audio|mozart)\b/i;
 
@@ -76,7 +83,7 @@ function scrub(value: unknown, key: string | null): unknown {
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (SUPPLIER_FIELDS.has(k)) continue;
+      if (SUPPLIER_FIELDS.has(k) || SUPPLIER_KEY_PREFIX.test(k)) continue;
       if (typeof v === "string" && SUPPLIER_TEXT.test(v)) {
         if (NOTE_FIELDS.has(k)) continue;
         if (NAME_FIELDS.has(k)) {
