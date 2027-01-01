@@ -19,7 +19,7 @@ const slice = (name) => {
 };
 
 test("the table holds the prices the platform charges on 2027-01-02", () => {
-  assert.deepEqual({ ...PRICES }, { studio: 15, instrumental: 10, earlier: 20, mastering: 80 });
+  assert.deepEqual({ ...PRICES }, { studio: 12, instrumental: 9, earlier: 20, mastering: 80 }); // 0.7.3: platform #3166
   assert.deepEqual([...FREE_MASTERING_PLANS], ["Artist", "Producer", "Mogul", "Ultimate"]);
 });
 
@@ -41,7 +41,7 @@ test("master_audio says 80 from January 2 and names the free plans from the tabl
 
 const live = (over = {}) => ({
   models: {
-    models: [{ id: "aw-standard", pressCredits: 15 }, { id: "aw-instrumental", pressCredits: 10 }],
+    models: [{ id: "aw-standard", pressCredits: PRICES.studio }, { id: "aw-instrumental", pressCredits: PRICES.instrumental }],
     oldEngineCard: { priceText: "20 cr · 2 songs" },
     ...(over.models || {}),
   },
@@ -54,14 +54,14 @@ test("priceDrift: all match -> no lines", () => {
 });
 
 test("priceDrift: a changed music price is reported", () => {
-  const l = live({ models: { models: [{ id: "aw-standard", pressCredits: 12 }, { id: "aw-instrumental", pressCredits: 10 }] } });
+  const l = live({ models: { models: [{ id: "aw-standard", pressCredits: 15 }, { id: "aw-instrumental", pressCredits: PRICES.instrumental }] } });
   const d = priceDrift(PRICES, FREE_MASTERING_PLANS, l.models, l.mastering);
   assert.equal(d.length, 1);
-  assert.match(d[0], /aw-standard: live 12, tool says 15/);
+  assert.match(d[0], /aw-standard: live 15, tool says 12/);
 });
 
 test("priceDrift: earlier engine, missing card and free-plan changes are reported", () => {
-  const l = live({ models: { models: [{ id: "aw-standard", pressCredits: 15 }], oldEngineCard: { priceText: "25 cr · 2 songs" } }, mastering: { freePlans: ["producer"] } });
+  const l = live({ models: { models: [{ id: "aw-standard", pressCredits: PRICES.studio }], oldEngineCard: { priceText: "25 cr · 2 songs" } }, mastering: { freePlans: ["producer"] } });
   const d = priceDrift(PRICES, FREE_MASTERING_PLANS, l.models, l.mastering).join("\n");
   assert.match(d, /aw-instrumental: no pressCredits/);
   assert.match(d, /earlier engine: live 25/);

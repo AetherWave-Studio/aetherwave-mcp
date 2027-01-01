@@ -1,5 +1,5 @@
 /**
- * Music and mastering prices the tool text quotes, in ONE place (0.7.2, 2027-01-01).
+ * Music and mastering prices the tool text quotes, in ONE place (0.7.2, 2027-01-01; 0.7.3 follows platform #3166: Studio 15 -> 12, Instrumental 10 -> 9).
  *
  * The platform owns these numbers: server/music-lab.ts LINEUP_PRESS (aw-standard = Studio, aw-instrumental), the
  * bridge's OLD_PRESS_CREDITS (server/music-lineup-bridge.ts) and server/mastering-promo.ts masteringCredits(). The
@@ -10,9 +10,9 @@
  */
 export const PRICES = {
   /** AetherWave Audio Studio (platform id aw-standard, was "Standard"): one press, one take. */
-  studio: 15,
+  studio: 12,
   /** AetherWave Audio Instrumental (aw-instrumental): one press, one take, for an account that confirmed 18+. */
-  instrumental: 10,
+  instrumental: 9,
   /** The earlier engine (V6 and older): one press, two takes, any version. */
   earlier: 20,
   /** One master, for an account not on a plan that includes it, from 2027-01-02T07:00:00Z. */
