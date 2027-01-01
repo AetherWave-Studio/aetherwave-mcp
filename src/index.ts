@@ -32,6 +32,7 @@ import { fetchPublic, registerGalleryTools, referenceVideoToDataUrl, MAX_REFEREN
 import { registerAudioTools } from "./audio.js";
 import { MAX_IMAGE_COUNT, imageCountBody } from "./image-count.js";
 import { musicRequestBody } from "./music-body.js";
+import { FREE_MASTERING_PLANS, PRICES } from "./prices.js";
 import { neutralModelList, neutralPayload, upscaleEngineSchema, upscaleEngineToRoute } from "./neutral.js";
 import { REFRAME_IMAGE_CREDITS, REFRAME_RATIOS, reframeImageBody } from "./reframe.js";
 import { CHARACTER_DEFAULT_IMAGE_MODEL, IMAGE_MAX_REFERENCES, VIDEO_MAX_REFERENCES, applyCharacter, resolveCharacter, type ResolvedCharacter } from "./characters.js";
@@ -1320,7 +1321,7 @@ Ask the user only when:
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       title: "Generate music",
       description:
-        "Generates AI music with AetherWave Audio. A new song from a description (optionally with lyrics) runs on AetherWave Audio Standard: 14 credits, ONE track. With `instrumental: true` it runs on AetherWave Audio Instrumental: 11 credits, ONE track. Each track names its engine in `engineName`. The `model` version list and the four tuning options (styleWeight, weirdnessConstraint, audioWeight, negativeTags) belong to the earlier engine: setting any tuning option sends the request there instead (20 credits, TWO tracks, `model` honoured, V6 by default), and the earlier engine also runs if Standard or Instrumental is unavailable. Music gen typically takes 30-90s - this tool polls with up to a 6-minute budget. A `title` is honoured with lyrics, and on an instrumental whose description fits the model style cap (200 chars on V3_5/V4, 1000 otherwise); a vocal song without lyrics is named by the engine. Transient `GENERATE_AUDIO_FAILED` errors are common; retry once before degrading the model version." + RETURNS_NOTE,
+        "Generates AI music with AetherWave Audio. A new song from a description (optionally with lyrics) runs on AetherWave Audio Studio: " + PRICES.studio + " credits, ONE track. With `instrumental: true` it runs on AetherWave Audio Instrumental (" + PRICES.instrumental + " credits, ONE track) when the account has confirmed it is 18 or over in Music Studio, and otherwise on Studio with no vocals (" + PRICES.studio + " credits, ONE track). Each track names its engine in `engineName`. The `model` version list and the four tuning options (styleWeight, weirdnessConstraint, audioWeight, negativeTags) belong to the earlier engine: setting any tuning option sends the request there instead (" + PRICES.earlier + " credits, TWO tracks, `model` honoured, V6 by default), and the earlier engine also runs if Studio or Instrumental is unavailable. Music gen typically takes 30-90s - this tool polls with up to a 6-minute budget. A `title` is honoured with lyrics, and on an instrumental whose description fits the model style cap (200 chars on V3_5/V4, 1000 otherwise); a vocal song without lyrics is named by the engine. Transient `GENERATE_AUDIO_FAILED` errors are common; retry once before degrading the model version." + RETURNS_NOTE,
       inputSchema: {
         prompt: z
           .string()
@@ -1334,7 +1335,7 @@ Ask the user only when:
         model: z
           .enum(["V3_5", "V4", "V4_5", "V5", "V5_5", "V6"])
           .optional()
-          .describe("Earlier-engine version, used only when a tuning option is set or Standard/Instrumental is unavailable (otherwise ignored): V6 Newest (default), V5_5 Tailored, V5 Expressive, V4_5 Long, V4 Classic, V3_5 Original. 20 credits for two tracks on any version."),
+          .describe("Earlier-engine version, used only when a tuning option is set or Studio/Instrumental is unavailable (otherwise ignored): V6 Newest (default), V5_5 Tailored, V5 Expressive, V4_5 Long, V4 Classic, V3_5 Original. " + PRICES.earlier + " credits for two tracks on any version."),
         title: z
           .string()
           .optional()
@@ -1365,7 +1366,7 @@ Ask the user only when:
           .max(1)
           .optional()
           .describe(
-            "0 to 1. How closely to follow the style description. Higher sticks to it, lower lets the model roam. Use when someone asks to stay closer to, or further from, a described sound. Only applies with lyrics or on a titled instrumental. Setting it sends the request to the earlier engine (20 credits, two tracks) instead of Standard or Instrumental.",
+            "0 to 1. How closely to follow the style description. Higher sticks to it, lower lets the model roam. Use when someone asks to stay closer to, or further from, a described sound. Only applies with lyrics or on a titled instrumental. Setting it sends the request to the earlier engine (" + PRICES.earlier + " credits, two tracks) instead of Studio or Instrumental.",
           ),
         weirdnessConstraint: z
           .number()
@@ -1373,7 +1374,7 @@ Ask the user only when:
           .max(1)
           .optional()
           .describe(
-            "0 to 1. How experimental the result is. Higher is stranger and more unexpected, lower is safer and more conventional. Use when someone asks to make it weirder or more normal. Only applies with lyrics or on a titled instrumental. Setting it sends the request to the earlier engine (20 credits, two tracks) instead of Standard or Instrumental.",
+            "0 to 1. How experimental the result is. Higher is stranger and more unexpected, lower is safer and more conventional. Use when someone asks to make it weirder or more normal. Only applies with lyrics or on a titled instrumental. Setting it sends the request to the earlier engine (" + PRICES.earlier + " credits, two tracks) instead of Studio or Instrumental.",
           ),
         audioWeight: z
           .number()
@@ -1381,13 +1382,13 @@ Ask the user only when:
           .max(1)
           .optional()
           .describe(
-            "0 to 1. Weighting on the audio character of the generation. Only applies with lyrics. Setting it sends the request to the earlier engine (20 credits, two tracks) instead of Standard or Instrumental.",
+            "0 to 1. Weighting on the audio character of the generation. Only applies with lyrics. Setting it sends the request to the earlier engine (" + PRICES.earlier + " credits, two tracks) instead of Studio or Instrumental.",
           ),
         negativeTags: z
           .string()
           .optional()
           .describe(
-            "Comma-separated things to AVOID, e.g. 'heavy metal, screaming, distorted guitar'. Use when someone says they do not want a particular sound. Only applies with lyrics or on a titled instrumental. Setting it sends the request to the earlier engine (20 credits, two tracks) instead of Standard or Instrumental.",
+            "Comma-separated things to AVOID, e.g. 'heavy metal, screaming, distorted guitar'. Use when someone says they do not want a particular sound. Only applies with lyrics or on a titled instrumental. Setting it sends the request to the earlier engine (" + PRICES.earlier + " credits, two tracks) instead of Studio or Instrumental.",
           ),
         ...waitArgs,
       },
@@ -1428,7 +1429,7 @@ Ask the user only when:
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       title: "Master an audio track (AI mastering)",
       description:
-        "Submits an audio file for AI mastering and returns the mastered URL (the route polls the Python service internally; a typical track takes 30-90 s, a long one up to 5 min). Useful as a final polish step after music generation. Cost: 20 credits per track. Artist, Producer, Mogul, and Ultimate plans get mastering free. Output is WAV (~50MB per 3-minute track, lossless for redistribution). Pick a `preset` to steer the mastering style; call `aetherwave_list_master_presets` for the full live list (12 presets including streaming, loud, gentle, hip_hop, edm, pop, rock, lofi, rnb, acoustic, cinematic, podcast). Each preset has a target LUFS value so you can match the distribution target.\n\nReturns within ~45 s. This pipeline has NO job id (the request itself is the job), so if the result has state \"running\" the master is still finishing server-side and will be saved to the gallery: find it with aetherwave_list_my_creations type \"audio\" (newest first) rather than resubmitting, which would master and charge it again. Pass wait:true ONLY if your MCP client permits tool calls longer than 60 s.",
+        "Submits an audio file for AI mastering and returns the mastered URL (the route polls the Python service internally; a typical track takes 30-90 s, a long one up to 5 min). Useful as a final polish step after music generation. Cost: " + PRICES.mastering + " credits per track from January 2, 2027 (free for everyone through January 1). " + FREE_MASTERING_PLANS.join(", ") + " plans get mastering free. Output is WAV (~50MB per 3-minute track, lossless for redistribution). Pick a `preset` to steer the mastering style; call `aetherwave_list_master_presets` for the full live list (12 presets including streaming, loud, gentle, hip_hop, edm, pop, rock, lofi, rnb, acoustic, cinematic, podcast). Each preset has a target LUFS value so you can match the distribution target.\n\nReturns within ~45 s. This pipeline has NO job id (the request itself is the job), so if the result has state \"running\" the master is still finishing server-side and will be saved to the gallery: find it with aetherwave_list_my_creations type \"audio\" (newest first) rather than resubmitting, which would master and charge it again. Pass wait:true ONLY if your MCP client permits tool calls longer than 60 s.",
       inputSchema: {
         wait: waitArgs.wait,
         audioUrl: z

@@ -8,7 +8,7 @@ Model Context Protocol server for [AetherWave Studio](https://aetherwavestudio.c
 
 One install. One token. Thirty-five default tools covering:
 
-- **Music** - AetherWave Audio: Standard (vocal) and Instrumental, one track each; the earlier engine (V6 Newest, V5.5 Tailored, V5 Expressive, V4.5 Long, V4 Classic, V3.5 Original) runs when a tuning option is set
+- **Music** - AetherWave Audio: Studio (vocal) and Instrumental, one track each; the earlier engine (V6 Newest, V5.5 Tailored, V5 Expressive, V4.5 Long, V4 Classic, V3.5 Original) runs when a tuning option is set
 - **Image gen** - Grok Imagine, GPT Image 2, Seedream V4, Wan 2.7, Nano Banana 2, Flux 2, Qwen Image, Muse Image 2.0, Z-Image Turbo
 - **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5, Muse Image 2.0
 - **Image utility** - 2x / 4x upscale, Recraft background removal (with automatic BiRefNet v2 failover), Reframe (outpaints to a new aspect ratio)
@@ -109,7 +109,7 @@ AETHERWAVE_API_KEY=aw_live_... npx -y @aetherwave-studio/mcp
 | `aetherwave_list_master_presets` | Enumerate the 12 mastering presets with target LUFS, tags, descriptions |
 | `aetherwave_generate_image` | T2I or I2I across 8+ models. Default `grok-imagine-t2i` (6 cr, 2 outputs) |
 | `aetherwave_generate_video` | T2V or I2V across 7+ model families. Native audio, reference-image identity lock, async submit |
-| `aetherwave_generate_music` | AetherWave Audio Standard (14 cr) or Instrumental (11 cr), one track; tuning options use the earlier engine (20 cr, two tracks) |
+| `aetherwave_generate_music` | AetherWave Audio Studio (15 cr) or Instrumental (10 cr, accounts that confirmed 18+), one track; tuning options use the earlier engine (20 cr, two tracks) |
 | `aetherwave_edit_image` | I2I editing. Default `grok-imagine-i2i` (10 cr, one image) |
 | `aetherwave_upscale_image` | 2x or 4x upscale, 4 cr |
 | `aetherwave_reframe_image` | Reframe to a new aspect ratio (outpaints edges, 12 cr flat) |
@@ -117,7 +117,7 @@ AETHERWAVE_API_KEY=aw_live_... npx -y @aetherwave-studio/mcp
 | `aetherwave_upscale_video` | Video upscale, standard engine (1080p, 2K) or extended engine (1080p to 8K) |
 | `aetherwave_remove_background_video` | Frame-by-frame bg removal via rembg u2netp. Transparent WebM or solid color output. 2 cr/sec |
 | `aetherwave_reframe_video` | Luma Ray 3.2 reframe to a new aspect ratio, 540p, clips up to 10 s. 17 cr per started second |
-| `aetherwave_master_audio` | AI mastering across 12 genre/style presets. 20 cr/track, free on Artist / Producer / Mogul / Ultimate plans |
+| `aetherwave_master_audio` | AI mastering across 12 genre/style presets. 80 cr/track from January 2, 2027, free on Artist / Producer / Mogul / Ultimate plans |
 | `aetherwave_list_my_creations` | Paginated gallery read for chained workflows |
 | `aetherwave_upload_to_gallery` | Put your own image, audio or video into your gallery from a local file (npx only), a URL or a data URL. Free, counts against storage, up to 95 MB |
 | `aetherwave_get_user_manual` | Link to a user manual PDF (`mcp`, `graphic-novel`, `ugc-studio`, `project-studio`); on the npx server also saves it to Downloads |
@@ -414,7 +414,7 @@ T2V or I2V. Submits, polls for up to ~45 s, and returns the URL if the render fi
 
 ### `aetherwave_generate_music`
 
-Music generation with AetherWave Audio. A new song runs on Standard (14 credits, one track) or, with `instrumental: true`, on Instrumental (11 credits, one track). Setting `styleWeight`, `weirdnessConstraint`, `audioWeight` or `negativeTags` sends the request to the earlier engine instead (20 credits, two tracks, `model` honoured); it also runs if Standard or Instrumental is unavailable.
+Music generation with AetherWave Audio. A new song runs on Studio (15 credits, one track) or, with `instrumental: true`, on Instrumental (10 credits, one track) when the account has confirmed it is 18 or over in Music Studio, and otherwise on Studio with no vocals (15 credits, one track). Setting `styleWeight`, `weirdnessConstraint`, `audioWeight` or `negativeTags` sends the request to the earlier engine instead (20 credits, two tracks, `model` honoured); it also runs if Studio or Instrumental is unavailable.
 
 | Param | Type | Required | Default | Notes |
 |-------|------|----------|---------|-------|
@@ -523,7 +523,7 @@ Reframes a video to a new aspect ratio with Luma Ray 3.2, painting in the new ed
 
 ### `aetherwave_master_audio`
 
-AI mastering via the AetherWave Python service. Synchronous response (route polls internally, expect 30s-5min). 20 credits per track. Free on Artist, Producer, Mogul and Ultimate plans. Output is WAV (~50MB per 3-min track) and auto-rehosted to Cloudflare R2.
+AI mastering via the AetherWave Python service. Synchronous response (route polls internally, expect 30s-5min). 80 credits per track from January 2, 2027 (free for everyone through January 1). Free on Artist, Producer, Mogul and Ultimate plans. Output is WAV (~50MB per 3-min track) and auto-rehosted to Cloudflare R2.
 
 | Param | Type | Required | Default | Notes |
 |-------|------|----------|---------|-------|
@@ -767,7 +767,7 @@ Typical costs:
 - **Image utility** - 4 cr (2x or 4x upscale), 5 cr (background removal), 12 cr (reframe, flat)
 - **Video** - 4 cr/sec (Grok Imagine at 480p) up to 334 cr/sec (Seedance 2.6 at 4K); VEO 3.1 is a fixed 42 / 84 / 350 cr per 8 s clip
 - **Music** - 20 cr per generation (2 tracks)
-- **Mastering** - 20 cr/track (free on Artist / Producer / Mogul / Ultimate)
+- **Mastering** - 80 cr/track from January 2, 2027 (free on Artist / Producer / Mogul / Ultimate)
 - **Voiceover** - 5 cr per 1,000 characters, minimum 2
 - **Comic books** - 9 cr a panel (charged on success), 6 cr a character reference, script charged on use (about 40 cr for 12 pages). A 12-page, 27-panel book cost 301 cr
 
@@ -815,6 +815,8 @@ Not exposed via MCP. Soul Forge remains a consumer feature on the web at https:/
 ## Versioning
 
 This package follows semver. Tools that change behavior in a breaking way will bump the major version. New tools and additive parameters bump the minor version. Bug fixes bump the patch version.
+
+**0.7.2**: music and mastering prices in the tool text match what the platform charges. `aetherwave_generate_music`: the vocal engine is AetherWave Audio Studio (it was called Standard), 15 credits a track (the text said 14); Instrumental is 10 (it said 11) and runs only for an account that confirmed it is 18 or over in Music Studio, otherwise an instrumental runs on Studio with no vocals at 15. `aetherwave_master_audio`: 80 credits a track from January 2, 2027 (it said 20; free for everyone through January 1, still free on Artist, Producer, Mogul and Ultimate). The prices live in one table (`src/prices.ts`) and `npm run check:prices`, also run by the tool audit, fails when the live platform charges something else. Text only: the requests the tools send are unchanged. 35 default tools, unchanged.
 
 **0.7.1**: two new models in the tool text, both live on the platform since 2026-12-30. Muse Image 2.0 (`muse-image-2-t2i`): 2 credits an image at 1K or 2K, text only or up to 10 reference images (named @Image1 ... in the prompt), on `aetherwave_generate_image` and `aetherwave_edit_image`. MAGI-2.5 (`magi-2-5-t2v`): text to video only, 1080p, 4 to 30 s, 23 credits a second, sound on unless `generateAudio: false` (same price); `aetherwave_generate_video` refuses an image, reference or character on it before sending. `aetherwave_generate_image` gives the current prices of `z-image-turbo` (5, was 2) and `nano-banana-2` at 1K (12, was 8). `aetherwave_get_job` no longer passes on supplier-named fields (such as the request a video job sent upstream) in its `raw` payload. 35 default tools, unchanged.
 
