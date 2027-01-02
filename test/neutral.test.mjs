@@ -80,12 +80,23 @@ test("upscale engine: neutral names shown, old names still accepted", () => {
   assert.equal(upscaleEngineToRoute("extended"), "byteplus");
 });
 
+/* 0.7.4: the two Music Studio card names the MCP's engines carry (Andrew 12-31 row 632 answer 5, card names kept;
+ * 01-01 row 650, the card names approved; platform #3179 lifts the same exact names in its row 379 guard). Tracks
+ * already return them in engineName. ONLY the exact names are lifted: a version ("Treblo v3"), a route ("via fal") and
+ * every other supplier, the premium engine's maker included, are still caught. */
+const CARD_NAMES = /(?<![\w/.:-])(?:Treblo|Stable Audio)(?![\w-]|\s+v?\d)/g;
+
+test("the card-name lift is exact", () => {
+  assert.ok(!SUPPLIER_TEXT.test("Treblo and Stable Audio".replace(CARD_NAMES, "X")));
+  for (const s of ["Treblo v3", "Stable Audio via fal", "mozart", "suno.com"]) assert.ok(SUPPLIER_TEXT.test(s.replace(CARD_NAMES, "X")), s);
+});
+
 test("what ships (dist, README) names no supplier outside the guard itself", async () => {
   const files = (await readdir(new URL("../dist/", import.meta.url))).filter((f) => f.endsWith(".js") && f !== "neutral.js");
   const hits = [];
   for (const f of [...files.map((f) => `../dist/${f}`), "../README.md"]) {
     const text = await readFile(new URL(f, import.meta.url), "utf8");
-    text.split("\n").forEach((line, i) => { if (SUPPLIER_TEXT.test(line)) hits.push(`${f}:${i + 1}: ${line.trim().slice(0, 120)}`); });
+    text.split("\n").forEach((line, i) => { if (SUPPLIER_TEXT.test(line.replace(CARD_NAMES, "X"))) hits.push(`${f}:${i + 1}: ${line.trim().slice(0, 120)}`); });
   }
   assert.deepEqual(hits, []);
 });

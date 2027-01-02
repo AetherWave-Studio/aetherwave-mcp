@@ -68,13 +68,14 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 /* 0.7.2: the music and mastering prices the tool text quotes (src/prices.ts) against what the platform charges now.
    A "fail" row here makes the weekly audit post its one line, and a release audit shows it in the table. 0 credits. */
 {
-  const { PRICES, FREE_MASTERING_PLANS } = await import("../dist/prices.js");
-  const { priceDrift } = await import("./check-prices.mjs");
-  const row = { tool: "price_check", args: {}, est: 0, result: "", ms: 0, credits: 0, note: "tool-text prices vs /api/music-engines/models + /api/mastering/price" };
+  const { PRICES, FREE_MASTERING_PLANS, ENGINE_NAMES } = await import("../dist/prices.js");
+  const { priceDrift, nameDrift } = await import("./check-prices.mjs");
+  const row = { tool: "price_check", args: {}, est: 0, result: "", ms: 0, credits: 0, note: "tool-text prices and engine names vs /api/music-engines/models + /api/mastering/price" };
   try {
     const get = async (p) => { const r = await fetch(BASE + p, { headers: { "X-AW-Key": API_KEY } }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); };
-    const drift = priceDrift(PRICES, FREE_MASTERING_PLANS, await get("/api/music-engines/models"), await get("/api/mastering/price"));
-    row.result = drift.length ? `fail (price drift: ${drift.join("; ")})` : "pass (prices match)";
+    const models = await get("/api/music-engines/models");
+    const drift = [...priceDrift(PRICES, FREE_MASTERING_PLANS, models, await get("/api/mastering/price")), ...nameDrift(ENGINE_NAMES, models)];
+    row.result = drift.length ? `fail (price or name drift: ${drift.join("; ")})` : "pass (prices and engine names match)";
   } catch (e) {
     row.result = `fail (price check could not read the platform: ${e.message})`;
   }

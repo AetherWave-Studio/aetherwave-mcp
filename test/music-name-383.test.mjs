@@ -1,12 +1,14 @@
 // Row 383: the music engine family is called AetherWave Audio (was AetherWave Music, row 379).
-// Fails if the old name comes back anywhere a model or a user reads it.
+// Fails if the old name comes back anywhere a model or a user reads it. 0.7.4: AetherWave Audio is the premium
+// engine's name and lives in dist/prices.js (ENGINE_NAMES.premium), which the tool text reads.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 test("tool text names the music engine AetherWave Audio", () => {
   const dist = readFileSync(new URL("../dist/index.js", import.meta.url), "utf8");
-  assert.ok(dist.includes("AetherWave Audio"), "dist/index.js should name AetherWave Audio");
+  const prices = readFileSync(new URL("../dist/prices.js", import.meta.url), "utf8");
+  assert.ok(prices.includes('premium: "AetherWave Audio"') && dist.includes("ENGINE_NAMES.premium"), "the tool text should name AetherWave Audio");
   assert.ok(!dist.includes("AetherWave Music"), "dist/index.js still says AetherWave Music");
 });
 

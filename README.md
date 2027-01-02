@@ -8,7 +8,7 @@ Model Context Protocol server for [AetherWave Studio](https://aetherwavestudio.c
 
 One install. One token. Thirty-five default tools covering:
 
-- **Music** - AetherWave Audio: Studio (vocal) and Instrumental, one track each; the earlier engine (V6 Newest, V5.5 Tailored, V5 Expressive, V4.5 Long, V4 Classic, V3.5 Original) runs when a tuning option is set
+- **Music** - Treblo (vocal or instrumental) and Stable Audio (instrumental), one track each; the earlier engine (V6 Newest, V5.5 Tailored, V5 Expressive, V4.5 Long, V4 Classic, V3.5 Original) runs when a tuning option is set
 - **Image gen** - Grok Imagine, GPT Image 2, Seedream V4, Wan 2.7, Nano Banana 2, Flux 2, Qwen Image, Muse Image 2.0, Z-Image Turbo
 - **Image edit** - Grok Imagine I2I, Seedream V4 Edit, Flux Kontext, Wan 2.5 Spicy, GPT Image 1.5, Muse Image 2.0
 - **Image utility** - 2x / 4x upscale, Recraft background removal (with automatic BiRefNet v2 failover), Reframe (outpaints to a new aspect ratio)
@@ -109,7 +109,7 @@ AETHERWAVE_API_KEY=aw_live_... npx -y @aetherwave-studio/mcp
 | `aetherwave_list_master_presets` | Enumerate the 12 mastering presets with target LUFS, tags, descriptions |
 | `aetherwave_generate_image` | T2I or I2I across 8+ models. Default `grok-imagine-t2i` (6 cr, 2 outputs) |
 | `aetherwave_generate_video` | T2V or I2V across 7+ model families. Native audio, reference-image identity lock, async submit |
-| `aetherwave_generate_music` | AetherWave Audio Studio (15 cr) or Instrumental (10 cr, accounts that confirmed 18+), one track; tuning options use the earlier engine (20 cr, two tracks) |
+| `aetherwave_generate_music` | Treblo (12 cr) or Stable Audio (9 cr, instrumental, accounts that confirmed 18+), one track; tuning options use the earlier engine (20 cr, two tracks). AetherWave Audio, the premium engine, is in Music Studio on the website only |
 | `aetherwave_edit_image` | I2I editing. Default `grok-imagine-i2i` (10 cr, one image) |
 | `aetherwave_upscale_image` | 2x or 4x upscale, 4 cr |
 | `aetherwave_reframe_image` | Reframe to a new aspect ratio (outpaints edges, 12 cr flat) |
@@ -414,7 +414,7 @@ T2V or I2V. Submits, polls for up to ~45 s, and returns the URL if the render fi
 
 ### `aetherwave_generate_music`
 
-Music generation with AetherWave Audio. A new song runs on Studio (15 credits, one track) or, with `instrumental: true`, on Instrumental (10 credits, one track) when the account has confirmed it is 18 or over in Music Studio, and otherwise on Studio with no vocals (15 credits, one track). Setting `styleWeight`, `weirdnessConstraint`, `audioWeight` or `negativeTags` sends the request to the earlier engine instead (20 credits, two tracks, `model` honoured); it also runs if Studio or Instrumental is unavailable.
+Music generation. A new song runs on Treblo (12 credits, one track) or, with `instrumental: true`, on Stable Audio (9 credits, one track) when the account has confirmed it is 18 or over in Music Studio, and otherwise on Treblo with no vocals (12 credits, one track). These are the names the Music Studio cards use. Setting `styleWeight`, `weirdnessConstraint`, `audioWeight` or `negativeTags` sends the request to the earlier engine instead (20 credits, two tracks, `model` honoured); it also runs if Treblo or Stable Audio is unavailable. AetherWave Audio, our premium song engine (two songs a press), is in [Music Studio](https://aetherwavestudio.com/studio-pages/music-studio.html) on the website and is not reachable through the MCP.
 
 | Param | Type | Required | Default | Notes |
 |-------|------|----------|---------|-------|
@@ -815,6 +815,8 @@ Not exposed via MCP. Soul Forge remains a consumer feature on the web at https:/
 ## Versioning
 
 This package follows semver. Tools that change behavior in a breaking way will bump the major version. New tools and additive parameters bump the minor version. Bug fixes bump the patch version.
+
+**0.7.4**: `aetherwave_generate_music` names the engines as the Music Studio cards do: Treblo (12 credits, one track) and Stable Audio (9 credits, one track, 18+ confirmed accounts). 0.7.3 called them AetherWave Audio Studio and Instrumental; AetherWave Audio is the premium engine, which is in Music Studio on the website only, and the tool now says so. The README music lines also quoted the 0.7.2 prices (15 and 10); they now read 12 and 9, and a test fails if the README and the price table disagree. `npm run check:prices` also fails when a card's live name differs from the tool text. Text only: the requests the tools send are unchanged. 35 default tools, unchanged.
 
 **0.7.3**: `aetherwave_generate_music` quotes the new music prices: AetherWave Audio Studio 12 credits a track (was 15), Instrumental 9 (was 10). The earlier engine stays 20 for two tracks and mastering stays 80 from January 2, 2027. Text only: the requests the tools send are unchanged. 35 default tools, unchanged.
 
