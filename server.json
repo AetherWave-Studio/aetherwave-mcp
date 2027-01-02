@@ -6,20 +6,20 @@
     "url": "https://github.com/AetherWave-Studio/aetherwave-mcp",
     "source": "github"
   },
-  "version": "0.7.3",
+  "version": "0.7.4",
   "websiteUrl": "https://aetherwavestudio.com/developers",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@aetherwave-studio/mcp",
-      "version": "0.7.3",
+      "version": "0.7.4",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "AETHERWAVE_API_KEY",
-          "description": "AetherWave Studio API key (starts with aw_live_). Generate one at https://aetherwavestudio.com/developers - first key grants 50 free credits, no card required.",
+          "description": "AetherWave Studio API key (starts with aw_live_). Generate one at https://aetherwavestudio.com/developers - the first key adds 50 credits once a card is on file.",
           "isRequired": true,
           "isSecret": true,
           "format": "string"

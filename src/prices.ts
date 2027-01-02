@@ -9,14 +9,30 @@
  * tool text quoting the old price in silence.
  */
 export const PRICES = {
-  /** AetherWave Audio Studio (platform id aw-standard, was "Standard"): one press, one take. */
+  /** Treblo card (platform id aw-standard; called "AetherWave Audio Studio" until 0.7.4): one press, one take. */
   studio: 12,
-  /** AetherWave Audio Instrumental (aw-instrumental): one press, one take, for an account that confirmed 18+. */
+  /** Stable Audio card (aw-instrumental): one press, one take, for an account that confirmed 18+. */
   instrumental: 9,
   /** The earlier engine (V6 and older): one press, two takes, any version. */
   earlier: 20,
   /** One master, for an account not on a plan that includes it, from 2027-01-02T07:00:00Z. */
   mastering: 80,
+} as const;
+
+/**
+ * Engine names as the Music Studio cards spell them (0.7.4, 2027-01-01; Andrew approved the card names that day, row
+ * 650, and platform #3179 made VoxBot use them). AetherWave Audio is the PREMIUM engine only (aw-premium, 40 credits,
+ * two songs), and the MCP never reaches it (platform API-key guard #2726, row 383 hold). The 12 and 9 credit engines the
+ * MCP runs are NOT "AetherWave Audio Studio / Instrumental": no card has those names. scripts/check-prices.mjs compares
+ * these with the live `name` of each card and exits 1 on any difference.
+ */
+export const ENGINE_NAMES = {
+  /** aw-standard: vocal or instrumental, one take. */
+  studio: "Treblo",
+  /** aw-instrumental: no vocals, one take, 18+ confirmed accounts. */
+  instrumental: "Stable Audio",
+  /** aw-premium: Music Studio on the site only, not over the MCP. */
+  premium: "AetherWave Audio",
 } as const;
 
 /** Plans on which mastering is included (platform FREE_MASTERING_PLANS), in display form. */

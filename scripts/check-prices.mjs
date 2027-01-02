@@ -12,7 +12,7 @@
  * Key: AETHERWAVE_API_KEY, else STUDIO_ART_API_KEY from the platform .env (never printed).
  */
 import fs from "node:fs";
-import { PRICES, FREE_MASTERING_PLANS } from "../dist/prices.js";
+import { PRICES, FREE_MASTERING_PLANS, ENGINE_NAMES } from "../dist/prices.js";
 
 const BASE = process.env.AETHERWAVE_BASE_URL || "https://aetherwavestudio.com";
 function envKey() {
@@ -51,6 +51,18 @@ export function priceDrift(prices, freePlans, models, mastering, now = new Date(
   return out;
 }
 
+/** Pure (0.7.4): the engine names the tool text uses against each card's live `name`. Returns drift lines. */
+export function nameDrift(names, models) {
+  const out = [];
+  const list = Array.isArray(models?.models) ? models.models : [];
+  for (const [k, id] of [["studio", "aw-standard"], ["instrumental", "aw-instrumental"], ["premium", "aw-premium"]]) {
+    const live = list.find((m) => m.id === id)?.name;
+    if (typeof live !== "string") out.push(`${id}: no name in the live model list (tool says ${names[k]})`);
+    else if (live !== names[k]) out.push(`${id}: card says ${live}, tool says ${names[k]}`);
+  }
+  return out;
+}
+
 async function main() {
   const key = envKey();
   if (!key) {
@@ -63,9 +75,9 @@ async function main() {
     return r.json();
   };
   const [models, mastering] = await Promise.all([get("/api/music-engines/models"), get("/api/mastering/price")]);
-  const drift = priceDrift(PRICES, FREE_MASTERING_PLANS, models, mastering);
+  const drift = [...priceDrift(PRICES, FREE_MASTERING_PLANS, models, mastering), ...nameDrift(ENGINE_NAMES, models)];
   if (drift.length) {
-    console.error("check-prices: DRIFT, fix src/prices.ts:\n  " + drift.join("\n  "));
+    console.error("check-prices: DRIFT, fix src/prices.ts (and README.md):\n  " + drift.join("\n  "));
     process.exit(1);
   }
   console.log(`check-prices: OK (studio ${PRICES.studio}, instrumental ${PRICES.instrumental}, earlier ${PRICES.earlier}, mastering ${PRICES.mastering}${mastering.promo ? ", mastering promo open until " + mastering.promo.endsAt : ""})`);

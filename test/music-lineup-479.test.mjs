@@ -14,8 +14,9 @@ const tool = dist.slice(at, dist.indexOf("async (args)", at));
 test("generate_music text states the line-up prices and one track", () => {
   assert.ok(at > 0, "generate_music not registered");
   // 0.7.2: the figures come from src/prices.ts (test/prices-072 pins them); Standard is called Studio since 12-23
-  assert.ok(/AetherWave Audio Studio: " \+ \w+\.studio \+ " credits, ONE track|AetherWave Audio Studio: \d+ credits, ONE track/.test(tool), "Studio price/track count missing");
-  assert.ok(/AetherWave Audio Instrumental \(" \+ \w+\.instrumental \+ " credits, ONE track|AetherWave Audio Instrumental \(\d+ credits, ONE track/.test(tool), "Instrumental price/track count missing");
+  // 0.7.4: the engines are named from ENGINE_NAMES (the card names; test/card-names-074 pins them)
+  assert.ok(/\w+\.studio \+ " engine: " \+ \w+\.studio \+ " credits, ONE track/.test(tool), "Studio price/track count missing");
+  assert.ok(/\w+\.instrumental \+ " engine \(" \+ \w+\.instrumental \+ " credits, ONE track/.test(tool), "Instrumental price/track count missing");
   assert.ok(!tool.includes("Returns two tracks per submission"), "still promises two tracks on every call");
   assert.ok(!tool.includes("All cost the same 20 credits"), "still says every call costs 20");
 });
